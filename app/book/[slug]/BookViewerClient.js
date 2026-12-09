@@ -11,12 +11,14 @@ import { getBitstreamId } from '@/src/lib/bitstream';
 import { previewSrc as bookPreviewSrc } from '@/src/lib/cover';
 import { recordVisit, getBookStats, timeAgoGreek } from '@/src/lib/readingHistory';
 import Link from 'next/link';
+import { bookKey } from '@/src/lib/bookKey';
 
 export default function BookViewerClient({ book, psma = [], tags = [], relatedBooks = [] }) {
   const [aiOpen, setAiOpen] = useState(false);
   const [fav, setFav] = useState(false);
   const [stats, setStats] = useState(null);
   const [streakInfo, setStreakInfo] = useState(null);
+  const bid = bookKey(book);
   const lc = LEVEL_BADGE[book.level];
   const bsid = getBitstreamId(book.pdfUrl);
   const previewSrc = bookPreviewSrc(book);
@@ -24,31 +26,31 @@ export default function BookViewerClient({ book, psma = [], tags = [], relatedBo
   useEffect(() => {
     try {
       const favs = JSON.parse(localStorage.getItem('portify_favs_v2') || '[]');
-      setFav(favs.includes(book.id));
+      setFav(favs.includes(bid));
     } catch {}
-  }, [book.id]);
+  }, [bid]);
 
   // Recently viewed
   useEffect(() => {
     try {
       const prev = JSON.parse(localStorage.getItem('portify_recent_v1') || '[]');
-      const next = [book.id, ...prev.filter(i => i !== book.id)].slice(0, 12);
+      const next = [bid, ...prev.filter(i => i !== bid)].slice(0, 12);
       localStorage.setItem('portify_recent_v1', JSON.stringify(next));
     } catch {}
-  }, [book.id]);
+  }, [bid]);
 
   // Track visit + streak
   useEffect(() => {
-    const prev = getBookStats(book.id); // count BEFORE incrementing
-    const info = recordVisit(book.id);
+    const prev = getBookStats(bid); // count BEFORE incrementing
+    const info = recordVisit(bid);
     setStats(prev);
     setStreakInfo(info);
-  }, [book.id]);
+  }, [bid]);
 
   function toggleFav() {
     try {
       const favs = JSON.parse(localStorage.getItem('portify_favs_v2') || '[]');
-      const next = favs.includes(book.id) ? favs.filter(i => i !== book.id) : [...favs, book.id];
+      const next = favs.includes(bid) ? favs.filter(i => i !== bid) : [...favs, bid];
       localStorage.setItem('portify_favs_v2', JSON.stringify(next));
       setFav(!fav);
     } catch {}
@@ -149,7 +151,7 @@ export default function BookViewerClient({ book, psma = [], tags = [], relatedBo
 
       <SimilarBooks currentBook={book} allBooks={relatedBooks} />
 
-      <BookComments bookId={book.id} />
+      <BookComments bookId={bid} />
 
       <style jsx>{`
         @keyframes spin { to { transform: rotate(360deg); } }

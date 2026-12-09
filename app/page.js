@@ -16,6 +16,7 @@ import MobileNav from '@/src/components/MobileNav';
 import RecentlyViewed from '@/src/components/RecentlyViewed';
 import TrendingBooks from '@/src/components/TrendingBooks';
 import { bookSlug } from '@/src/lib/slug';
+import { bookKey } from '@/src/lib/bookKey';
 
 const LEVELS = [
   { key: 'dimotiko', label: 'Δημοτικό', icon: '🏫', grades: 'Α΄ – ΣΤ΄', color: '#166534', btnColor: '#16a34a', desc: 'Γλώσσα, Μαθηματικά, Ιστορία και άλλα για τις 6 τάξεις' },
@@ -48,7 +49,7 @@ function useFavorites(allBooks) {
       if (!allBooks.length) return;
       // Migrate v1 (pdfUrl) -> v2 (book.id) once
       const v1 = JSON.parse(localStorage.getItem('portify_favs') || '[]');
-      const urlToId = new Map(allBooks.map(b => [b.pdfUrl, b.id]));
+      const urlToId = new Map(allBooks.map(b => [b.pdfUrl, bookKey(b)]));
       const migrated = v1.map(url => urlToId.get(url)).filter(Boolean);
       localStorage.setItem('portify_favs_v2', JSON.stringify(migrated));
       setFavs(migrated);
@@ -168,7 +169,7 @@ function HomePageInner() {
     submitSearch(book.subject);
   }
 
-  const favBooks = allBooks.filter(b => favs.includes(b.id));
+  const favBooks = allBooks.filter(b => favs.includes(bookKey(b)));
   const currentLevel = LEVELS.find(l => l.key === level);
   const activeFiltersCount = (grade ? 1 : 0) + (subject ? 1 : 0);
   const showBooks = !!(level || query || showFavs);
@@ -198,7 +199,7 @@ function HomePageInner() {
   const sortedBooks = useMemo(() => {
     if (sortBy !== 'popular' || !ratingsMap) return displayBooks;
     const score = (b) => {
-      const r = ratingsMap[b.id];
+      const r = ratingsMap[bookKey(b)];
       if (!r) return { c: 0, a: 0 };
       return { c: r.count, a: r.avg };
     };
@@ -417,7 +418,7 @@ function HomePageInner() {
                     </div>
                   ) : (
                     visibleBooks.map((book, i) => (
-                      <BookCard key={`${book.id}-${i}`} book={book} isFav={favs.includes(book.id)} onToggleFav={() => toggleFav(book.id)} />
+                      <BookCard key={bookKey(book)} book={book} isFav={favs.includes(bookKey(book))} onToggleFav={() => toggleFav(bookKey(book))} />
                     ))
                   )}
                 </div>

@@ -13,6 +13,7 @@ function greeklish(str) {
 }
 
 export function bookSlug(book) {
+  if (book.slug) return book.slug;
   const base = `${book.subject}-${book.gradeLabel}-${book.publisher}-${book.id?.slice(-4) || ''}`;
   return greeklish(base)
     .replace(/[^a-z0-9]+/g, '-')

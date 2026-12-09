@@ -7,6 +7,7 @@ import { SUBJECT_ICONS, LEVEL_BADGE } from '@/src/lib/constants';
 import { isStudentBook, shortTypeLabel } from '@/src/lib/bookType';
 import { bookSlug } from '@/src/lib/slug';
 import StarRating from '@/src/components/StarRating';
+import { bookKey } from '@/src/lib/bookKey';
 
 export default function BookCard({ book, isFav, onToggleFav }) {
   const [imgError, setImgError] = useState(false);
@@ -52,7 +53,7 @@ export default function BookCard({ book, isFav, onToggleFav }) {
         </Link>
         <p className="book-publisher">{book.publisher}</p>
       </div>
-      <StarRating bookId={book.id} />
+      <StarRating bookId={bookKey(book)} />
       <div className="book-actions" style={{ display: 'flex', gap: 8 }}>
         <Link
           href={`/book/${slug}`}
