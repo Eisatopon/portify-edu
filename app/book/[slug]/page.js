@@ -6,6 +6,7 @@ import { previewSrc } from '@/src/lib/cover';
 import bookTagsData from '@/src/data/bookTags.json';
 import { notFound } from 'next/navigation';
 import BookViewerClient from './BookViewerClient';
+import { bookKey } from '@/src/lib/bookKey';
 
 const SITE_URL = 'https://www.portify.gr';
 
@@ -61,7 +62,7 @@ export default async function BookPage({ params }) {
   const book = findBookBySlug(allBooks, slug);
   if (!book) notFound();
 
-  const ratings = await fetchRatings(book.id);
+  const ratings = await fetchRatings(bookKey(book));
   const psma = getPsmaForBook(book);
   // Only the books the page can actually show (same level + subject: covers both
   // "same package" and "other editions"), instead of shipping all 437 to the browser.

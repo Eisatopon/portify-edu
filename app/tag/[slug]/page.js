@@ -7,6 +7,7 @@ import GuideTopBar from '@/src/components/GuideTopBar';
 import tags from '@/src/data/tags.json';
 import allBooks from '@/src/data/books.json';
 import { bookSlug } from '@/src/lib/slug';
+import { bookKey } from '@/src/lib/bookKey';
 
 const SITE_URL = 'https://www.portify.gr';
 const ACCENT = '#1a4fa8';
@@ -79,7 +80,7 @@ export default async function TagPage({ params }) {
             </h2>
             <ul style={{ listStyle: 'none', padding: 0, margin: 0, display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(260px, 1fr))', gap: 12 }}>
               {books.map((b) => (
-                <li key={b.id}>
+                <li key={bookKey(b)}>
                   <Link href={`/book/${bookSlug(b)}`} data-testid={`tag-book-link-${bookSlug(b)}`}
                     style={{ display: 'flex', gap: 12, alignItems: 'center', padding: 12, borderRadius: 12, border: '1px solid var(--border, #e5e7eb)', textDecoration: 'none', background: 'var(--card, #fff)' }}>
                     {coverSrc(b) ? (

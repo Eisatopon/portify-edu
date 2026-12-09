@@ -6,6 +6,7 @@ import Link from 'next/link';
 import { getSupabase } from '@/src/lib/supabase';
 import { bookSlug } from '@/src/lib/slug';
 import { LEVEL_BADGE } from '@/src/lib/constants';
+import { bookKey } from '@/src/lib/bookKey';
 
 export default function TrendingBooks({ allBooks }) {
   const [books, setBooks] = useState([]);
@@ -23,7 +24,7 @@ export default function TrendingBooks({ allBooks }) {
         for (const row of data) counts[row.book_id] = (counts[row.book_id] || 0) + 1;
         const top = Object.entries(counts).sort((a, b) => b[1] - a[1]).slice(0, 8);
         const result = top.map(([id, c]) => {
-          const b = allBooks.find(x => x.id === id);
+          const b = allBooks.find(x => bookKey(x) === id);
           return b ? { ...b, ratingCount: c } : null;
         }).filter(Boolean);
         if (!cancelled) setBooks(result);
@@ -46,7 +47,7 @@ export default function TrendingBooks({ allBooks }) {
         {books.map((book, i) => {
           const lc = LEVEL_BADGE[book.level];
           return (
-            <Link key={book.id} href={`/book/${bookSlug(book)}`} style={{ textDecoration: 'none', color: 'inherit', display: 'block', position: 'relative' }}>
+            <Link key={bookKey(book)} href={`/book/${bookSlug(book)}`} style={{ textDecoration: 'none', color: 'inherit', display: 'block', position: 'relative' }}>
               <div style={{ background: 'var(--white)', border: '1px solid var(--border)', borderRadius: 12, padding: 10, transition: 'transform 0.15s, box-shadow 0.15s' }}
                 onMouseEnter={e => { e.currentTarget.style.transform = 'translateY(-3px)'; e.currentTarget.style.boxShadow = 'var(--t-shadow-lg)'; }}
                 onMouseLeave={e => { e.currentTarget.style.transform = 'none'; e.currentTarget.style.boxShadow = 'none'; }}>

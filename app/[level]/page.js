@@ -7,6 +7,7 @@ import allBooks from '@/src/data/books.json';
 import { GRADE_LABELS } from '@/src/lib/constants';
 import { bookSlug, subjectSlug } from '@/src/lib/slug';
 import FaqSection from '@/src/components/FaqSection';
+import { bookKey } from '@/src/lib/bookKey';
 const SITE_URL = 'https://www.portify.gr';
 
 const LEVELS = {
@@ -166,7 +167,7 @@ export default async function LevelPage({ params }) {
           </h2>
           <ul style={{ listStyle: 'none', padding: 0, margin: 0, display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(260px, 1fr))', gap: 12 }}>
             {gradeBooks.map((b) => (
-              <li key={b.id}>
+              <li key={bookKey(b)}>
                 <Link
                   href={`/book/${bookSlug(b)}`}
                   data-testid={`level-book-link-${bookSlug(b)}`}

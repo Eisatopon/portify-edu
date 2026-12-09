@@ -5,6 +5,7 @@ import { coverSrc } from '@/src/lib/cover';
 import allBooks from '@/src/data/books.json';
 import { bookSlug } from '@/src/lib/slug';
 import { LEVEL_BADGE } from '@/src/lib/constants';
+import { bookKey } from '@/src/lib/bookKey';
 
 export const metadata = {
   title: 'Δεν βρέθηκε η σελίδα',
@@ -54,7 +55,7 @@ export default function NotFound() {
             {featured.map(book => {
               const lc = LEVEL_BADGE[book.level];
               return (
-                <Link key={book.id} href={`/book/${bookSlug(book)}`} style={{ textDecoration: 'none', color: 'inherit', display: 'block' }}>
+                <Link key={bookKey(book)} href={`/book/${bookSlug(book)}`} style={{ textDecoration: 'none', color: 'inherit', display: 'block' }}>
                   <div style={{ background: 'var(--white)', border: '1px solid var(--border)', borderRadius: 10, padding: 10 }}>
                     {coverSrc(book)
                       ? (

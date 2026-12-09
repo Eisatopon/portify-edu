@@ -6,6 +6,7 @@ import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { bookSlug } from '@/src/lib/slug';
 import { searchPsma, queryWords } from '@/src/lib/psmaSearch';
+import { bookKey } from '@/src/lib/bookKey';
 
 export default function PsmaSearchResults({ query, books, level = null }) {
   const [state, setState] = useState({ status: 'idle', results: [] });
@@ -36,8 +37,7 @@ export default function PsmaSearchResults({ query, books, level = null }) {
       </p>
       <ul style={{ listStyle: 'none', padding: 0, margin: 0, display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(280px, 1fr))', gap: 12 }}>
         {state.results.map(({ book, total, hits }, i) => (
-          // book.id is not unique across editions, so the position is part of the key
-          <li key={`${book.id}-${i}`}>
+          <li key={bookKey(book)}>
             <Link href={`/book/${bookSlug(book)}`} data-testid="psma-search-book"
               style={{ display: 'block', height: '100%', padding: 12, borderRadius: 12, border: '1px solid var(--border)', background: 'var(--white)', textDecoration: 'none' }}>
               <span style={{ display: 'block', fontSize: 14, fontWeight: 700, color: 'var(--text)', lineHeight: 1.3 }}>{book.title}</span>

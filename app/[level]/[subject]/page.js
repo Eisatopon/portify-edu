@@ -7,6 +7,7 @@ import allBooks from '@/src/data/books.json';
 import { GRADE_LABELS } from '@/src/lib/constants';
 import { bookSlug, subjectSlug } from '@/src/lib/slug';
 import FaqSection from '@/src/components/FaqSection';
+import { bookKey } from '@/src/lib/bookKey';
 
 const SITE_URL = 'https://www.portify.gr';
 
@@ -143,7 +144,7 @@ export default async function SubjectPage({ params }) {
             </h2>
             <ul style={{ listStyle: 'none', padding: 0, margin: 0, display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(260px, 1fr))', gap: 12 }}>
               {gradeBooks.map((b) => (
-                <li key={b.id}>
+                <li key={bookKey(b)}>
                   <Link href={`/book/${bookSlug(b)}`} data-testid={`subject-book-link-${bookSlug(b)}`} style={{ display: 'flex', gap: 12, alignItems: 'center', padding: 12, borderRadius: 12, border: '1px solid var(--border, #e5e7eb)', textDecoration: 'none', background: 'var(--card, #fff)' }}>
                     {coverSrc(b) ? (
                       <Image src={coverSrc(b)} alt={b.title} width={44} height={60} style={{ width: 44, height: 60, objectFit: 'cover', borderRadius: 6, flexShrink: 0 }} />

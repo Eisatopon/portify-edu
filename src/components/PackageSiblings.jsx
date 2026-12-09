@@ -7,12 +7,13 @@ import { coverSrc } from '@/src/lib/cover';
 import Link from 'next/link';
 import { getPackageForBook, bookPartLabel } from '@/src/lib/packages';
 import { bookSlug } from '@/src/lib/slug';
+import { bookKey } from '@/src/lib/bookKey';
 
 export default function PackageSiblings({ book, allBooks }) {
   const pkg = getPackageForBook(book, allBooks);
   if (!pkg || pkg.size < 2) return null;
 
-  const siblings = pkg.books.filter(b => b.id !== book.id);
+  const siblings = pkg.books.filter(b => bookKey(b) !== bookKey(book));
 
   return (
     <section className="pkg-siblings" aria-label="Άλλα βιβλία αυτού του πακέτου">
@@ -31,7 +32,7 @@ export default function PackageSiblings({ book, allBooks }) {
 
       <div className="pkg-grid">
         {siblings.map(b => (
-          <Link key={b.id} href={`/book/${bookSlug(b)}`} className="pkg-card">
+          <Link key={bookKey(b)} href={`/book/${bookSlug(b)}`} className="pkg-card">
             <div className="pkg-thumb">
               {coverSrc(b)
                 ? <Image src={coverSrc(b)} alt="" fill sizes="(max-width: 480px) 40vw, 160px" style={{ objectFit: 'cover' }} />

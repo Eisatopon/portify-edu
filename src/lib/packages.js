@@ -1,3 +1,4 @@
+import { bookKey } from '@/src/lib/bookKey';
 // src/lib/packages.js — Teaching Package logic (derived from books.json)
 // Strategy: a Teaching Package = (subject + gradeLabel + publisher)
 // All books with the same triplet belong to the same package.
@@ -98,7 +99,7 @@ export function getPackageForBook(book, allBooks) {
 export function getSiblingBooks(book, allBooks) {
   const pkg = getPackageForBook(book, allBooks);
   if (!pkg) return [];
-  return pkg.books.filter(b => b.id !== book.id);
+  return pkg.books.filter(b => bookKey(b) !== bookKey(book));
 }
 
 /** Build a Map<key, package> of ALL packages in the dataset (memoized per allBooks reference) */
