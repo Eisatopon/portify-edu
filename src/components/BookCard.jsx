@@ -1,6 +1,7 @@
 'use client';
 import { useState } from 'react';
 import Image from 'next/image';
+import { coverSrc } from '@/src/lib/cover';
 import Link from 'next/link';
 import { SUBJECT_ICONS, LEVEL_BADGE } from '@/src/lib/constants';
 import { isStudentBook, shortTypeLabel } from '@/src/lib/bookType';
@@ -17,9 +18,9 @@ export default function BookCard({ book, isFav, onToggleFav }) {
   return (
     <div className="book-card">
       <Link href={`/book/${slug}`} className="book-cover" style={{ position: 'relative', textDecoration: 'none' }} aria-label={`Άνοιγμα: ${book.title}`}>
-        {book.thumbnail && !imgError ? (
+        {coverSrc(book) && !imgError ? (
           <Image
-            src={book.thumbnail}
+            src={coverSrc(book)}
             alt={`Εξώφυλλο: ${book.title}`}
             onError={() => setImgError(true)}
             fill

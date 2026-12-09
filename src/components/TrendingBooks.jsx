@@ -1,6 +1,7 @@
 'use client';
 import { useEffect, useState } from 'react';
 import Image from 'next/image';
+import { coverSrc } from '@/src/lib/cover';
 import Link from 'next/link';
 import { getSupabase } from '@/src/lib/supabase';
 import { bookSlug } from '@/src/lib/slug';
@@ -50,10 +51,10 @@ export default function TrendingBooks({ allBooks }) {
                 onMouseEnter={e => { e.currentTarget.style.transform = 'translateY(-3px)'; e.currentTarget.style.boxShadow = 'var(--t-shadow-lg)'; }}
                 onMouseLeave={e => { e.currentTarget.style.transform = 'none'; e.currentTarget.style.boxShadow = 'none'; }}>
                 <div style={{ position: 'absolute', top: 14, left: 14, background: i < 3 ? '#f59e0b' : 'rgba(15, 23, 42, 0.7)', color: '#fff', fontSize: 11, fontWeight: 700, padding: '2px 8px', borderRadius: 20, zIndex: 1 }}>#{i + 1}</div>
-                {book.thumbnail
+                {coverSrc(book)
                   ? (
                     <div style={{ position: 'relative', width: '100%', aspectRatio: '5/7', borderRadius: 6, overflow: 'hidden' }}>
-                      <Image src={book.thumbnail} alt="" fill sizes="(max-width: 560px) 45vw, 160px" style={{ objectFit: 'cover' }} />
+                      <Image src={coverSrc(book)} alt="" fill sizes="(max-width: 560px) 45vw, 160px" style={{ objectFit: 'cover' }} />
                     </div>
                   )
                   : <div style={{ width: '100%', aspectRatio: '5/7', background: 'var(--bg)', borderRadius: 6 }} />}

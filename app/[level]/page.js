@@ -1,6 +1,7 @@
 // app/[level]/page.js — real, indexable per-level landing pages: /dimotiko, /gymnasio, /lykeio
 import Link from 'next/link';
 import Image from 'next/image';
+import { coverSrc } from '@/src/lib/cover';
 import { notFound } from 'next/navigation';
 import allBooks from '@/src/data/books.json';
 import { GRADE_LABELS } from '@/src/lib/constants';
@@ -174,11 +175,12 @@ export default async function LevelPage({ params }) {
                     border: '1px solid var(--border, #e5e7eb)', textDecoration: 'none', background: 'var(--card, #fff)',
                   }}
                 >
-                  {b.thumbnail ? (
-                    <Image src={b.thumbnail} alt={b.title} width={44} height={60} style={{ width: 44, height: 60, objectFit: 'cover', borderRadius: 6, flexShrink: 0 }} />
+                  {coverSrc(b) ? (
+                    <Image src={coverSrc(b)} alt={b.title} width={44} height={60} style={{ width: 44, height: 60, objectFit: 'cover', borderRadius: 6, flexShrink: 0 }} />
                   ) : null}
                   <span style={{ minWidth: 0 }}>
                     <span style={{ display: 'block', fontSize: 14, fontWeight: 600, color: 'var(--text-1)', lineHeight: 1.3 }}>{b.title}</span>
+                    {b.type ? <span style={{ display: 'block', fontSize: 12, fontWeight: 600, color: 'var(--text-2)', marginTop: 2 }}>{b.type}</span> : null}
                     <span style={{ display: 'block', fontSize: 12, color: 'var(--text-3)', marginTop: 3 }}>{b.subject} · {b.publisher}</span>
                   </span>
                 </Link>

@@ -61,7 +61,7 @@ export default function PdfViewer({ pdfUrl, title }) {
         }
         const data = await resp.arrayBuffer();
         if (cancelled) return;
-        const pdf = await pdfjsLib.getDocument({ data }).promise;
+        const pdf = await pdfjsLib.getDocument({ data, isEvalSupported: false }).promise;
         if (cancelled) return;
         docRef.current = pdf;
         setNumPages(pdf.numPages);

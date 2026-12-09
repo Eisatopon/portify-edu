@@ -1,6 +1,7 @@
 // app/tag/[slug]/page.js — tag pages: portify.gr book links FIRST, external ΨΜΑ links AFTER.
 import Link from 'next/link';
 import Image from 'next/image';
+import { coverSrc } from '@/src/lib/cover';
 import { notFound } from 'next/navigation';
 import GuideTopBar from '@/src/components/GuideTopBar';
 import tags from '@/src/data/tags.json';
@@ -81,11 +82,12 @@ export default async function TagPage({ params }) {
                 <li key={b.id}>
                   <Link href={`/book/${bookSlug(b)}`} data-testid={`tag-book-link-${bookSlug(b)}`}
                     style={{ display: 'flex', gap: 12, alignItems: 'center', padding: 12, borderRadius: 12, border: '1px solid var(--border, #e5e7eb)', textDecoration: 'none', background: 'var(--card, #fff)' }}>
-                    {b.thumbnail ? (
-                      <Image src={b.thumbnail} alt={b.title} width={44} height={60} style={{ width: 44, height: 60, objectFit: 'cover', borderRadius: 6, flexShrink: 0 }} />
+                    {coverSrc(b) ? (
+                      <Image src={coverSrc(b)} alt={b.title} width={44} height={60} style={{ width: 44, height: 60, objectFit: 'cover', borderRadius: 6, flexShrink: 0 }} />
                     ) : null}
                     <span style={{ minWidth: 0 }}>
                       <span style={{ display: 'block', fontSize: 14, fontWeight: 600, color: 'var(--text-1)', lineHeight: 1.3 }}>{b.title}</span>
+                      {b.type ? <span style={{ display: 'block', fontSize: 12, fontWeight: 600, color: 'var(--text-2)', marginTop: 2 }}>{b.type}</span> : null}
                       <span style={{ display: 'block', fontSize: 12, color: 'var(--text-3)', marginTop: 3 }}>{b.subject}</span>
                     </span>
                   </Link>

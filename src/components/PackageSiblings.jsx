@@ -3,6 +3,7 @@
 // (same subject + grade + publisher as the current book).
 // Renders nothing if the package has only 1 book (this one).
 import Image from 'next/image';
+import { coverSrc } from '@/src/lib/cover';
 import Link from 'next/link';
 import { getPackageForBook, bookPartLabel } from '@/src/lib/packages';
 import { bookSlug } from '@/src/lib/slug';
@@ -32,8 +33,8 @@ export default function PackageSiblings({ book, allBooks }) {
         {siblings.map(b => (
           <Link key={b.id} href={`/book/${bookSlug(b)}`} className="pkg-card">
             <div className="pkg-thumb">
-              {b.thumbnail
-                ? <Image src={b.thumbnail} alt="" fill sizes="(max-width: 480px) 40vw, 160px" style={{ objectFit: 'cover' }} />
+              {coverSrc(b)
+                ? <Image src={coverSrc(b)} alt="" fill sizes="(max-width: 480px) 40vw, 160px" style={{ objectFit: 'cover' }} />
                 : <div className="pkg-thumb-placeholder">📕</div>}
             </div>
             <div className="pkg-card-body">

@@ -7,19 +7,19 @@ import PackageSiblings from '@/src/components/PackageSiblings';
 import SupplementaryMaterial from '@/src/components/SupplementaryMaterial';
 import BookReader from '@/src/components/BookReader';
 import BookComments from '@/src/components/BookComments';
-import { getBitstreamId } from '@/src/lib/psma';
+import { getBitstreamId } from '@/src/lib/bitstream';
+import { previewSrc as bookPreviewSrc } from '@/src/lib/cover';
 import { recordVisit, getBookStats, timeAgoGreek } from '@/src/lib/readingHistory';
-import allBooks from '@/src/data/books.json';
 import Link from 'next/link';
 
-export default function BookViewerClient({ book, psma = [], tags = [] }) {
+export default function BookViewerClient({ book, psma = [], tags = [], relatedBooks = [] }) {
   const [aiOpen, setAiOpen] = useState(false);
   const [fav, setFav] = useState(false);
   const [stats, setStats] = useState(null);
   const [streakInfo, setStreakInfo] = useState(null);
   const lc = LEVEL_BADGE[book.level];
   const bsid = getBitstreamId(book.pdfUrl);
-  const previewSrc = bsid ? `/previews/${bsid}.jpg` : null;
+  const previewSrc = bookPreviewSrc(book);
 
   useEffect(() => {
     try {
@@ -88,7 +88,7 @@ export default function BookViewerClient({ book, psma = [], tags = [] }) {
         <div style={{ flex: '1 1 300px', minWidth: 0 }}>
           <span style={{ display: 'inline-block', background: lc?.bg, color: lc?.text, fontSize: 11, fontWeight: 600, padding: '3px 9px', borderRadius: 20, marginBottom: 6 }}>{lc?.label}</span>
           <h1 style={{ fontSize: 20, fontWeight: 700, color: 'var(--text)', lineHeight: 1.25, marginBottom: 4 }}>{book.title}</h1>
-          <p style={{ fontSize: 13, color: 'var(--text-2)' }}>{book.subject} · {book.gradeLabel} · {book.publisher}</p>
+          <p style={{ fontSize: 13, color: 'var(--text-2)' }}>{book.subject} · {book.gradeLabel} · {book.publisher}{book.type ? ` · ${book.type}` : ''}</p>
         </div>
         <div style={{ display: 'flex', gap: 8, flexShrink: 0, flexWrap: 'wrap' }}>
           <button onClick={() => setAiOpen(true)} aria-label="Άνοιξε τον AI βοηθό"
@@ -145,9 +145,9 @@ export default function BookViewerClient({ book, psma = [], tags = [] }) {
         </div>
       )}
 
-      <PackageSiblings book={book} allBooks={allBooks} />
+      <PackageSiblings book={book} allBooks={relatedBooks} />
 
-      <SimilarBooks currentBook={book} allBooks={allBooks} />
+      <SimilarBooks currentBook={book} allBooks={relatedBooks} />
 
       <BookComments bookId={book.id} />
 

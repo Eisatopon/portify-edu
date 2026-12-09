@@ -206,7 +206,7 @@ export default function AiChatPanel({ bookTitle, bookSubject, bookLevel, bitstre
 
   const panelStyle = {
     position: 'fixed', bottom: 0, right: 0, width: '100%', maxWidth: 420,
-    height: '70vh', maxHeight: 560, background: '#fff',
+    height: '70vh', maxHeight: 560, background: 'var(--white)',
     borderRadius: '20px 20px 0 0', boxShadow: '0 -4px 40px rgba(0,0,0,0.2)',
     display: 'flex', flexDirection: 'column', zIndex: 1001, overflow: 'hidden',
   };
@@ -224,21 +224,21 @@ export default function AiChatPanel({ bookTitle, bookSubject, bookLevel, bitstre
           <button onClick={handleClose} aria-label="Κλείσιμο" style={{ background: 'rgba(255,255,255,0.2)', border: 'none', color: 'white', width: 30, height: 30, borderRadius: 8, cursor: 'pointer', fontSize: 14 }}>✕</button>
         </div>
 
-        <div style={{ flex: 1, overflowY: 'auto', padding: 14, display: 'flex', flexDirection: 'column', gap: 10, background: '#f8fafc' }} aria-live="polite">
+        <div style={{ flex: 1, overflowY: 'auto', padding: 14, display: 'flex', flexDirection: 'column', gap: 10, background: 'var(--bg)' }} aria-live="polite">
           {messages.map(m => <Message key={m.id} m={m} katexReady={katexReady} />)}
           {loading && (
             <div style={{ display: 'flex', justifyContent: 'flex-start' }}>
-              <div style={{ padding: '9px 13px', borderRadius: '16px 16px 16px 4px', background: 'white', border: '1px solid #e2e8f0', color: '#64748b', fontSize: 13 }} role="status">Σκέφτομαι…</div>
+              <div style={{ padding: '9px 13px', borderRadius: '16px 16px 16px 4px', background: 'var(--white)', border: '1px solid var(--border)', color: 'var(--text-2)', fontSize: 13 }} role="status">Σκέφτομαι…</div>
             </div>
           )}
           <div ref={messagesEndRef} />
         </div>
 
-        <div style={{ padding: '10px 14px', background: 'white', borderTop: '1px solid #e2e8f0', flexShrink: 0 }}>
+        <div style={{ padding: '10px 14px', background: 'var(--white)', borderTop: '1px solid var(--border)', flexShrink: 0 }}>
           <div style={{ display: 'flex', gap: 6, overflowX: 'auto', paddingBottom: 8, WebkitOverflowScrolling: 'touch' }} data-testid="ai-quick-prompts">
             {promptList.map((qp, i) => (
               <button key={i} onClick={() => sendMessage(qp.text)} disabled={loading} data-testid={`ai-quick-prompt-${i}`}
-                style={{ flexShrink: 0, whiteSpace: 'nowrap', background: '#f1f5f9', border: '1px solid #e2e8f0', borderRadius: 999, padding: '6px 12px', fontSize: 12, color: '#334155', cursor: loading ? 'default' : 'pointer', fontFamily: 'inherit', opacity: loading ? 0.5 : 1 }}>
+                style={{ flexShrink: 0, whiteSpace: 'nowrap', background: 'var(--bg)', border: '1px solid var(--border)', borderRadius: 999, padding: '6px 12px', fontSize: 12, color: 'var(--text-2)', cursor: loading ? 'default' : 'pointer', fontFamily: 'inherit', opacity: loading ? 0.5 : 1 }}>
                 {qp.label}
               </button>
             ))}
@@ -253,10 +253,10 @@ export default function AiChatPanel({ bookTitle, bookSubject, bookLevel, bitstre
               disabled={loading}
               maxLength={600}
               placeholder="Γράψε την ερώτησή σου…"
-              style={{ flex: 1, border: '1px solid #cbd5e1', borderRadius: 12, padding: '9px 13px', fontSize: 13, outline: 'none', opacity: loading ? 0.6 : 1 }}
+              style={{ flex: 1, border: '1px solid var(--border)', background: 'var(--white)', color: 'var(--text)', borderRadius: 12, padding: '9px 13px', fontSize: 13, outline: 'none', opacity: loading ? 0.6 : 1 }}
             />
             <button onClick={() => sendMessage()} disabled={loading || !input.trim()} aria-label="Αποστολή"
-              style={{ width: 36, height: 36, borderRadius: 10, background: input.trim() && !loading ? '#1a4fa8' : '#e2e8f0', color: input.trim() && !loading ? 'white' : '#94a3b8', border: 'none', cursor: input.trim() && !loading ? 'pointer' : 'default', fontSize: 18, flexShrink: 0 }}>
+              style={{ width: 36, height: 36, borderRadius: 10, background: input.trim() && !loading ? '#1a4fa8' : 'var(--border)', color: input.trim() && !loading ? 'white' : 'var(--text-3)', border: 'none', cursor: input.trim() && !loading ? 'pointer' : 'default', fontSize: 18, flexShrink: 0 }}>
               ›
             </button>
           </div>

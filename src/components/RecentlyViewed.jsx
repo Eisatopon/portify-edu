@@ -1,6 +1,7 @@
 'use client';
 import { useEffect, useState } from 'react';
 import Image from 'next/image';
+import { coverSrc } from '@/src/lib/cover';
 import Link from 'next/link';
 import { bookSlug } from '@/src/lib/slug';
 import { LEVEL_BADGE } from '@/src/lib/constants';
@@ -35,10 +36,10 @@ export default function RecentlyViewed({ allBooks }) {
               <div style={{ background: 'var(--white)', border: '1px solid var(--border)', borderRadius: 10, padding: 8, transition: 'transform 0.15s, box-shadow 0.15s' }}
                 onMouseEnter={e => { e.currentTarget.style.transform = 'translateY(-3px)'; e.currentTarget.style.boxShadow = '0 8px 20px rgba(0,0,0,0.1)'; }}
                 onMouseLeave={e => { e.currentTarget.style.transform = 'none'; e.currentTarget.style.boxShadow = 'none'; }}>
-                {book.thumbnail
+                {coverSrc(book)
                   ? (
                     <div style={{ position: 'relative', width: '100%', aspectRatio: '5/7', borderRadius: 6, overflow: 'hidden' }}>
-                      <Image src={book.thumbnail} alt="" fill sizes="(max-width: 560px) 40vw, 140px" style={{ objectFit: 'cover' }} />
+                      <Image src={coverSrc(book)} alt="" fill sizes="(max-width: 560px) 40vw, 140px" style={{ objectFit: 'cover' }} />
                     </div>
                   )
                   : <div style={{ width: '100%', aspectRatio: '5/7', background: 'var(--bg)', borderRadius: 6 }} />}
