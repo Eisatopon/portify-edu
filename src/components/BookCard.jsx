@@ -64,7 +64,10 @@ export default function BookCard({ book, isFav, onToggleFav }) {
         </Link>
         {book.pdfUrl && (
           <a
-            href={`/api/pdf?url=${encodeURIComponent(book.pdfUrl)}&dl=1&name=${encodeURIComponent(slug)}`}
+            href={book.pdfUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            download
             className="btn-download"
             data-testid="card-download-btn"
             aria-label={`Λήψη PDF: ${book.title}`}

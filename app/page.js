@@ -2,8 +2,10 @@
 import { useState, useEffect, useRef, useMemo, Suspense } from 'react';
 import { useSearchParams } from 'next/navigation';
 import Image from 'next/image';
+import Link from 'next/link';
 import { coverSrc } from '@/src/lib/cover';
 import BookCard from '@/src/components/BookCard';
+import PsmaSearchResults from '@/src/components/PsmaSearchResults';
 import Filters from '@/src/components/Filters';
 import { useBookFilters } from '@/src/hooks/useBookFilters';
 import { getSupabase } from '@/src/lib/supabase';
@@ -222,6 +224,8 @@ function HomePageInner() {
       </Suspense>
       <header className="header">
         <div className="header-inner">
+          {/* Plain link on purpose: a full reload returns the home page to its starting state. */}
+          {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
           <a href="/" className="logo">
             <svg width="34" height="34" viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg" style={{ flexShrink: 0 }}>
               <rect width="32" height="32" rx="6" fill="#1a4fa8"/>
@@ -386,6 +390,7 @@ function HomePageInner() {
                   {grade && <> · <strong>{grades.find(g => g.grade === grade)?.label}</strong></>}</>
                 )}
               </p>
+              {!showFavs && query && <PsmaSearchResults query={query} books={allBooks} level={level} />}
               {!showFavs && sortedBooks.length > 1 && (
                 <div style={{ display: 'flex', alignItems: 'center', gap: 8, margin: '0 0 14px' }} data-testid="sort-control">
                   <label htmlFor="sortBy" style={{ fontSize: 13, color: 'var(--text-2)', fontWeight: 600 }}>Ταξινόμηση:</label>
@@ -406,8 +411,8 @@ function HomePageInner() {
                   {displayBooks.length === 0 ? (
                     <div className="empty-state">
                       <div className="empty-icon">{showFavs ? '🤍' : '📚'}</div>
-                      <h3>{showFavs ? 'Δεν έχεις αγαπημένα ακόμα' : 'Δεν βρέθηκαν βιβλία'}</h3>
-                      <p>{showFavs ? 'Πάτα ❤️ σε ένα βιβλίο για να το αποθηκεύσεις' : 'Δοκίμασε διαφορετικά φίλτρα'}</p>
+                      <h3>{showFavs ? 'Δεν έχεις αγαπημένα ακόμα' : (query ? 'Δεν βρέθηκαν βιβλία με αυτόν τον τίτλο' : 'Δεν βρέθηκαν βιβλία')}</h3>
+                      <p>{showFavs ? 'Πάτα ❤️ σε ένα βιβλίο για να το αποθηκεύσεις' : (query ? 'Κανένας τίτλος βιβλίου δεν ταιριάζει. Δες παραπάνω αν βρέθηκε κάτι στο ψηφιακό υλικό, ή δοκίμασε άλλη λέξη.' : 'Δοκίμασε διαφορετικά φίλτρα')}</p>
                       <button className="btn-reset" onClick={() => { clearAll(); setShowFavs(false); }}>Επιστροφή</button>
                     </div>
                   ) : (
@@ -481,16 +486,16 @@ function HomePageInner() {
       <footer className="footer">
         <div style={{ maxWidth: 1100, margin: '0 auto', padding: '0 20px' }}>
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: 24, justifyContent: 'center', marginBottom: 16 }}>
-            <a href="/pollaplo-vivlio" style={{ color: 'var(--text-2)', textDecoration: 'none', fontSize: 13 }} data-testid="footer-link-pollaplo">Πολλαπλό Βιβλίο</a>
-            <a href="/dimotiko" style={{ color: 'var(--text-2)', textDecoration: 'none', fontSize: 13 }} data-testid="footer-link-dimotiko">Βιβλία Δημοτικού</a>
-            <a href="/gymnasio" style={{ color: 'var(--text-2)', textDecoration: 'none', fontSize: 13 }} data-testid="footer-link-gymnasio">Βιβλία Γυμνασίου</a>
-            <a href="/lykeio" style={{ color: 'var(--text-2)', textDecoration: 'none', fontSize: 13 }} data-testid="footer-link-lykeio">Βιβλία Λυκείου</a>
+            <Link href="/pollaplo-vivlio" style={{ color: 'var(--text-2)', textDecoration: 'none', fontSize: 13 }} data-testid="footer-link-pollaplo">Πολλαπλό Βιβλίο</Link>
+            <Link href="/dimotiko" style={{ color: 'var(--text-2)', textDecoration: 'none', fontSize: 13 }} data-testid="footer-link-dimotiko">Βιβλία Δημοτικού</Link>
+            <Link href="/gymnasio" style={{ color: 'var(--text-2)', textDecoration: 'none', fontSize: 13 }} data-testid="footer-link-gymnasio">Βιβλία Γυμνασίου</Link>
+            <Link href="/lykeio" style={{ color: 'var(--text-2)', textDecoration: 'none', fontSize: 13 }} data-testid="footer-link-lykeio">Βιβλία Λυκείου</Link>
           </div>
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: 24, justifyContent: 'center', marginBottom: 16 }}>
-            <a href="/about" style={{ color: 'var(--text-2)', textDecoration: 'none', fontSize: 13 }}>Σχετικά</a>
-            <a href="/epikoinonia" style={{ color: 'var(--text-2)', textDecoration: 'none', fontSize: 13 }}>Επικοινωνία</a>
-            <a href="/privacy" style={{ color: 'var(--text-2)', textDecoration: 'none', fontSize: 13 }}>Πολιτική Απορρήτου</a>
-            <a href="/terms" style={{ color: 'var(--text-2)', textDecoration: 'none', fontSize: 13 }}>Όροι Χρήσης</a>
+            <Link href="/about" style={{ color: 'var(--text-2)', textDecoration: 'none', fontSize: 13 }}>Σχετικά</Link>
+            <Link href="/epikoinonia" style={{ color: 'var(--text-2)', textDecoration: 'none', fontSize: 13 }}>Επικοινωνία</Link>
+            <Link href="/privacy" style={{ color: 'var(--text-2)', textDecoration: 'none', fontSize: 13 }}>Πολιτική Απορρήτου</Link>
+            <Link href="/terms" style={{ color: 'var(--text-2)', textDecoration: 'none', fontSize: 13 }}>Όροι Χρήσης</Link>
           </div>
           <p style={{ fontSize: 13, textAlign: 'center' }}>
             Το Portify συγκεντρώνει όλο το <strong>πολλαπλό βιβλίο</strong> και πλέον και <strong>χιλιάδες Ψηφιακά Μαθησιακά Αντικείμενα (ΨΜΑ)</strong> — διαδραστικό υλικό, βίντεο, εικόνες και ασκήσεις. Το πολλαπλό βιβλίο και τα ΨΜΑ προέρχονται από τη <a href="https://ebooksdl.cti.gr" target="_blank" rel="noopener noreferrer">Ψηφιακή Βιβλιοθήκη Μελίσπη</a> του ΙΤΥΕ Διόφαντος.

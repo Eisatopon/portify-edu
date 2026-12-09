@@ -4,6 +4,17 @@ const nextConfig = {
   // so serve them as-is. This keeps the site off Vercel's Image Optimization
   // quota — when it ran out, every cover answered 402 and showed blank.
   images: { unoptimized: true },
+  async headers() {
+    return [{
+      source: '/:path*',
+      headers: [
+        { key: 'X-Content-Type-Options', value: 'nosniff' },
+        { key: 'X-Frame-Options', value: 'SAMEORIGIN' },
+        { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
+        { key: 'Permissions-Policy', value: 'camera=(), microphone=(), geolocation=()' },
+      ],
+    }];
+  },
   // Ship only the psma-shards directory with the ai-chat function's deployment
   // bundle — it reads shard files with fs at request time (see app/api/ai-chat/route.js),
   // which Next's default static-import tracing can't discover on its own.

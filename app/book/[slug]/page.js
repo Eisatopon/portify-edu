@@ -20,7 +20,8 @@ export async function generateMetadata({ params }) {
 
   const pageTitle = `${book.title} — ${book.publisher}`; // layout template appends " · Portify"
   const title = `${pageTitle} · Portify`;
-  const description = `${book.title} (${book.gradeLabel}). Κατέβασέ το δωρεάν σε PDF. ${book.subject} — ${LEVEL_BADGE[book.level]?.label || ''}.`;
+  const titleHasGrade = /(Δημοτικού|Γυμνασίου|Λυκείου)/.test(book.title);
+  const description = `${book.title}${titleHasGrade ? '' : ` (${book.gradeLabel})`} — ${book.publisher}. Κατέβασέ το δωρεάν σε PDF. ${book.subject} — ${LEVEL_BADGE[book.level]?.label || ''}.`;
 
   return {
     title: pageTitle,
@@ -80,7 +81,6 @@ export default async function BookPage({ params }) {
     image: previewSrc(book) ? `${SITE_URL}${previewSrc(book)}` : undefined,
     url: `${SITE_URL}/book/${slug}`,
     isAccessibleForFree: true,
-    license: 'https://creativecommons.org/licenses/by-nc-nd/4.0/',
     ...(ratings && ratings.count >= 3 ? {
       aggregateRating: {
         '@type': 'AggregateRating',
