@@ -1,4 +1,4 @@
-// Gives every book a unique key for favourites, ratings, comments and history.
+// Gives every book a unique key for favourites, ratings and history.
 //
 // Several books share the same `id` (different editions or volumes of one
 // subject and grade). The `id` cannot simply be changed: page addresses are
