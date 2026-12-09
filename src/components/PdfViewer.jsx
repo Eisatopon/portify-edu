@@ -29,6 +29,24 @@ function loadPdfJs() {
   });
 }
 
+// Gets the PDF response. First straight from the source in the visitor's own
+// browser (only succeeds if the source allows cross-origin reads), then through
+// the same-origin /api/pdf proxy. The source library currently refuses requests
+// that come from servers, so the proxy alone is not enough.
+async function openPdfResponse(pdfUrl, proxied, onDead) {
+  try {
+    const direct = await fetch(pdfUrl, { mode: 'cors', credentials: 'omit' });
+    if (direct.ok) return direct;
+    if ([404, 410].includes(direct.status)) onDead();
+  } catch { /* CORS or network: fall through to the proxy */ }
+  const resp = await fetch(proxied);
+  if (!resp.ok) {
+    if ([400, 404, 410].includes(resp.status)) onDead();
+    throw new Error('fetch ' + resp.status);
+  }
+  return resp;
+}
+
 export default function PdfViewer({ pdfUrl, title }) {
   const proxied = '/api/pdf?url=' + encodeURIComponent(pdfUrl);
   const containerRef = useRef(null);
@@ -54,11 +72,10 @@ export default function PdfViewer({ pdfUrl, title }) {
         // These official PDFs are NOT linearized, so per-page Range loading is
         // actually slower (many round-trips). A single streamed download of the
         // whole file is ~2x faster, then we render page 1 first.
-        const resp = await fetch(proxied);
-        if (!resp.ok) {
-          if ([400, 404, 410].includes(resp.status)) { if (!cancelled) setDead(true); }
-          throw new Error('fetch ' + resp.status);
-        }
+        const resp = await openPdfResponse(pdfUrl, proxied, () => { if (!cancelled) setDead(true); });
+        // The file is on its way: a slow connection must not trip the safety net
+        // while a 30-40MB book is still downloading.
+        clearTimeout(failTimer);
         const data = await resp.arrayBuffer();
         if (cancelled) return;
         const pdf = await pdfjsLib.getDocument({ data, isEvalSupported: false }).promise;
@@ -151,10 +168,28 @@ export default function PdfViewer({ pdfUrl, title }) {
         </div>
       );
     }
-    // Έγκυρο αρχείο αλλά αργό/απέτυχε ο viewer → fallback στο native iframe
+    // Έγκυρο αρχείο αλλά δεν ανοίγει μέσα στη σελίδα → καθαρό μήνυμα με λήψη.
+    // (Ένα iframe προς την πηγή ξεκινούσε λήψη και άφηνε άδειο σκούρο πλαίσιο.)
     return (
-      <div data-testid="pdf-viewer-fallback" style={{ position: 'relative', width: '100%', height: 'calc(100vh - 240px)', minHeight: 500, background: '#1e293b', borderRadius: 8, overflow: 'hidden' }}>
-        <iframe src={pdfUrl} title={title} style={{ width: '100%', height: '100%', border: 'none', display: 'block' }} />
+      <div data-testid="pdf-viewer-fallback" style={{ width: '100%', minHeight: 420, background: 'var(--white)', border: '1px solid var(--border)', borderRadius: 12, padding: '40px 24px', display: 'flex', alignItems: 'center', justifyContent: 'center', textAlign: 'center' }}>
+        <div style={{ maxWidth: 460 }}>
+          <div aria-hidden="true" style={{ fontSize: 44, marginBottom: 12 }}>📘</div>
+          <h3 style={{ fontSize: 18, fontWeight: 700, color: 'var(--text)', margin: '0 0 8px' }}>Το βιβλίο δεν ανοίγει μέσα στη σελίδα</h3>
+          <p style={{ fontSize: 14, color: 'var(--text-2)', lineHeight: 1.55, margin: '0 0 18px' }}>
+            Η προβολή εδώ δεν είναι διαθέσιμη αυτή τη στιγμή. Κατέβασε το PDF από την Ψηφιακή Βιβλιοθήκη «Μελίσπη» και άνοιξέ το στη συσκευή σου.
+          </p>
+          <div style={{ display: 'flex', gap: 10, justifyContent: 'center', flexWrap: 'wrap' }}>
+            <a href={pdfUrl} target="_blank" rel="noopener noreferrer" download
+              data-testid="pdf-download-link"
+              style={{ display: 'inline-flex', alignItems: 'center', gap: 6, padding: '10px 18px', borderRadius: 8, background: '#1a4fa8', color: '#fff', textDecoration: 'none', fontWeight: 600, fontSize: 14 }}>
+              <span aria-hidden="true">⬇</span> Κατέβασε το βιβλίο (PDF)
+            </a>
+            <button type="button" onClick={() => window.location.reload()}
+              style={{ padding: '10px 18px', borderRadius: 8, background: 'var(--white)', color: 'var(--text)', border: '1px solid var(--border)', fontWeight: 600, fontSize: 14, cursor: 'pointer' }}>
+              Δοκίμασε ξανά
+            </button>
+          </div>
+        </div>
       </div>
     );
   }
