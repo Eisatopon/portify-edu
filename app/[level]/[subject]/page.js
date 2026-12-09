@@ -44,7 +44,7 @@ export async function generateMetadata({ params }) {
   if (!books.length) return { title: 'Δεν βρέθηκε' };
   const subjName = books[0].subject;
   const title = `${subjName} ${cfg.genitive} — Σχολικά Βιβλία σε PDF`;
-  const description = `Όλα τα βιβλία για ${subjName} ${cfg.genitive} σε PDF, δωρεάν. ${books.length} βιβλία μαθητή με online ανάγνωση, λήψη PDF και Ψηφιακά Μαθησιακά Αντικείμενα.`;
+  const description = `Όλα τα βιβλία για ${subjName} ${cfg.genitive} σε PDF, δωρεάν. ${books.length} βιβλία μαθητή με λήψη PDF και Ψηφιακά Μαθησιακά Αντικείμενα.`;
   return {
     title,
     description,
@@ -89,15 +89,15 @@ export default async function SubjectPage({ params }) {
   const faqItems = [
     {
       q: `Πού θα βρω τα βιβλία ${subjName} ${cfg.genitive};`,
-      a: `Σε αυτή τη σελίδα του Portify υπάρχουν ${books.length} ${books.length === 1 ? 'βιβλίο' : 'βιβλία'} για ${subjName} ${cfg.genitive}, οργανωμένα ανά τάξη. Ανοίγουν online ή κατεβαίνουν σε PDF, δωρεάν.`,
+      a: `Σε αυτή τη σελίδα του Portify υπάρχουν ${books.length} ${books.length === 1 ? 'βιβλίο' : 'βιβλία'} για ${subjName} ${cfg.genitive}, οργανωμένα ανά τάξη. Κατεβαίνουν σε PDF, δωρεάν.`,
     },
     {
       q: `Είναι δωρεάν τα βιβλία ${subjName};`,
       a: `Ναι, όλα είναι εντελώς δωρεάν. Προέρχονται από την επίσημη Ψηφιακή Βιβλιοθήκη «Μελίσπη» του ΙΤΥΕ Διόφαντος.`,
     },
     {
-      q: `Μπορώ να διαβάσω το βιβλίο ${subjName} online ή να το κατεβάσω σε PDF;`,
-      a: `Και τα δύο. Κάθε βιβλίο ανοίγει απευθείας στον browser σε υπολογιστή ή κινητό, και υπάρχει επιλογή λήψης σε PDF για offline μελέτη.`,
+      q: `Μπορώ να κατεβάσω το βιβλίο ${subjName} σε PDF;`,
+      a: `Ναι. Κάθε βιβλίο κατεβαίνει δωρεάν σε PDF με ένα πάτημα, για μελέτη σε υπολογιστή ή κινητό.`,
     },
   ];
 
@@ -129,7 +129,7 @@ export default async function SubjectPage({ params }) {
           </h1>
           <p style={{ fontSize: 16, lineHeight: 1.6, color: 'var(--text-2)', maxWidth: 720, margin: 0 }}>
             {books.length} {books.length === 1 ? 'βιβλίο' : 'βιβλία'} για {subjName} {cfg.genitive}, δωρεάν.
-            Διάβασέ τα online ή κατέβασέ τα σε PDF, με Ψηφιακά Μαθησιακά Αντικείμενα (βίντεο, ασκήσεις, διαδραστικά).
+            Κατέβασέ τα σε PDF, με Ψηφιακά Μαθησιακά Αντικείμενα (βίντεο, ασκήσεις, διαδραστικά).
           </p>
           <Link href={`/${level}`} data-testid="subject-back-level" style={{ display: 'inline-block', marginTop: 16, padding: '10px 18px', borderRadius: 999, background: cfg.accent, color: '#fff', textDecoration: 'none', fontWeight: 600, fontSize: 14 }}>
             ← Όλα τα βιβλία {cfg.genitive}

@@ -126,7 +126,7 @@ export default function BookViewerClient({ book, psma = [], tags = [], relatedBo
         </div>
       )}
 
-      {/* Instant page-1 preview; full PDF (PdfViewer) loads on tap */}
+      {/* Cover preview with a download button */}
       <BookReader pdfUrl={book.pdfUrl} title={book.title} previewSrc={previewSrc} />
 
       <SupplementaryMaterial items={psma} />

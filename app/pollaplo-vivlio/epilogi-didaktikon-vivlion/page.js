@@ -91,7 +91,7 @@ export default function Page() {
 
         <h2 style={H2}>Δες τα βιβλία στην πράξη</h2>
         <p style={P}>
-          Στο Portify μπορείς να ξεφυλλίσεις τα σχολικά βιβλία online πριν αποφασίσεις, ανά βαθμίδα και μάθημα, μαζί με τα Ψηφιακά Μαθησιακά Αντικείμενα.
+          Στο Portify μπορείς να βρεις και να κατεβάσεις τα σχολικά βιβλία πριν αποφασίσεις, ανά βαθμίδα και μάθημα, μαζί με τα Ψηφιακά Μαθησιακά Αντικείμενα.
         </p>
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10 }}>
           <Link href="/pollaplo-vivlio" data-testid="cluster1-back-pillar" style={pill(ACCENT)}>← Οδηγός: Πολλαπλό Βιβλίο</Link>

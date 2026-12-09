@@ -23,7 +23,7 @@ export async function generateMetadata({ params }) {
   const t = tags[slug];
   if (!t) return { title: 'Δεν βρέθηκε' };
   const title = `${t.label} — Σχολικά βιβλία & υλικό | Portify`;
-  const description = `Βιβλία και ψηφιακό εκπαιδευτικό υλικό για «${t.label}». Διάβασε online, κατέβασε PDF και δες σχετικά Ψηφιακά Μαθησιακά Αντικείμενα, δωρεάν στο Portify.`;
+  const description = `Βιβλία και ψηφιακό εκπαιδευτικό υλικό για «${t.label}». Κατέβασε PDF και δες σχετικά Ψηφιακά Μαθησιακά Αντικείμενα, δωρεάν στο Portify.`;
   return {
     title, description,
     alternates: { canonical: `/tag/${slug}` },

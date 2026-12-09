@@ -20,7 +20,7 @@ export async function generateMetadata({ params }) {
 
   const pageTitle = `${book.title} — ${book.publisher}`; // layout template appends " · Portify"
   const title = `${pageTitle} · Portify`;
-  const description = `${book.title} (${book.gradeLabel}). Διάβασέ το online ή κατέβασέ το σε PDF. ${book.subject} — ${LEVEL_BADGE[book.level]?.label || ''}.`;
+  const description = `${book.title} (${book.gradeLabel}). Κατέβασέ το δωρεάν σε PDF. ${book.subject} — ${LEVEL_BADGE[book.level]?.label || ''}.`;
 
   return {
     title: pageTitle,
