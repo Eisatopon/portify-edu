@@ -6,6 +6,26 @@ import { rankPsma } from '@/src/lib/psmaRank';
 export const runtime = 'nodejs';
 
 const MAX_QUESTION_LEN = 600;
+const MAX_HISTORY_TURNS = 6;      // previous messages sent along for context
+const MAX_HISTORY_CHARS = 1500;   // per previous message
+
+// Short, single-line text field from the client (book title, subject, level).
+function cleanField(v, max) {
+  if (typeof v !== 'string') return '';
+  return v.replace(/[\r\n\t]+/g, ' ').trim().slice(0, max);
+}
+
+// Previous turns of this conversation, so follow-up questions keep their context.
+function cleanHistory(raw) {
+  if (!Array.isArray(raw)) return [];
+  const out = [];
+  for (const m of raw.slice(-MAX_HISTORY_TURNS)) {
+    if (!m || (m.role !== 'user' && m.role !== 'assistant')) continue;
+    if (typeof m.text !== 'string' || !m.text.trim()) continue;
+    out.push({ role: m.role, text: m.text.trim().slice(0, MAX_HISTORY_CHARS) });
+  }
+  return out;
+}
 const PSMA_SHARD_DIR = path.join(process.cwd(), 'src', 'data', 'psma-shards');
 
 // Loads the ΨΜΑ list for ONE book from its own small shard file instead of
@@ -61,10 +81,16 @@ function buildSystemPrompt({ bookSubject, bookTitle, bookLevel, contextText }) {
 - Χρησιμοποίησε **έντονα** μόνο για 1-2 λέξεις-κλειδιά, με φειδώ.
 - ΜΗΝ γράφεις ΠΟΤΕ διευθύνσεις URL, links ή «https://…» μέσα στο κείμενο.
 - Για μαθηματικούς τύπους χρησιμοποίησε LaTeX: inline $τύπος$ ή display $$τύπος$$.
-- Αν ρωτηθείς για κάτι εκτός του μαθήματος, εξήγησε φιλικά ότι μπορείς να βοηθήσεις μόνο για αυτό.${contextText}`;
+- Αν ρωτηθείς για κάτι εκτός του μαθήματος, εξήγησε φιλικά ότι μπορείς να βοηθήσεις μόνο για αυτό.
+
+ΤΙ ΞΕΡΕΙΣ ΚΑΙ ΤΙ ΟΧΙ (πολύ σημαντικό):
+- ΔΕΝ έχεις μπροστά σου το κείμενο του βιβλίου. Ξέρεις μόνο τον τίτλο, το μάθημα και την τάξη.
+- Μην ισχυρίζεσαι ποτέ ότι ξέρεις τι γράφει το βιβλίο σε συγκεκριμένη σελίδα, κεφάλαιο ή άσκηση, και μην επινοείς αριθμούς σελίδων, τίτλους κεφαλαίων ή εκφωνήσεις ασκήσεων του βιβλίου.
+- Αν ο μαθητής ζητήσει περίληψη, εξήγηση ή ασκήσεις χωρίς να πει το θέμα (π.χ. «αυτό το κεφάλαιο»), ρώτα τον σύντομα ποιο θέμα ή ποια ενότητα εννοεί, ή ζήτα του να αντιγράψει το κομμάτι που τον δυσκολεύει.
+- Όταν εξηγείς ένα θέμα, βασίσου στις γενικές σου γνώσεις για την ύλη αυτής της τάξης και πες το απλά.${contextText}`;
 }
 
-async function callGroq(systemPrompt, question) {
+async function callGroq(systemPrompt, question, history) {
   const apiKey = process.env.GROQ_API_KEY;
   if (!apiKey) return { ok: false, status: 500, error: 'no-groq-key' };
   const res = await fetch('https://api.groq.com/openai/v1/chat/completions', {
@@ -74,6 +100,7 @@ async function callGroq(systemPrompt, question) {
       model: 'llama-3.3-70b-versatile',
       messages: [
         { role: 'system', content: systemPrompt },
+        ...history.map((m) => ({ role: m.role, content: m.text })),
         { role: 'user', content: question },
       ],
       temperature: 0.4,
@@ -91,7 +118,7 @@ async function callGroq(systemPrompt, question) {
 }
 
 // Fallback provider (Google Gemini) using the user's own key.
-async function callGemini(systemPrompt, question) {
+async function callGemini(systemPrompt, question, history) {
   const apiKey = process.env.GOOGLE_AI_KEY;
   if (!apiKey) return { ok: false, status: 500, error: 'no-gemini-key' };
   const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${apiKey}`;
@@ -100,7 +127,10 @@ async function callGemini(systemPrompt, question) {
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({
       systemInstruction: { parts: [{ text: systemPrompt }] },
-      contents: [{ role: 'user', parts: [{ text: question }] }],
+      contents: [
+        ...history.map((m) => ({ role: m.role === 'assistant' ? 'model' : 'user', parts: [{ text: m.text }] })),
+        { role: 'user', parts: [{ text: question }] },
+      ],
       generationConfig: { temperature: 0.4, maxOutputTokens: 1024 },
     }),
   });
@@ -125,11 +155,15 @@ export async function POST(req) {
   // 2. Parse + validate
   let payload;
   try { payload = await req.json(); } catch { return bad('Invalid JSON'); }
-  const { question, bookTitle, bookSubject, bookLevel, bitstreamId } = payload || {};
+  const { question, bitstreamId } = payload || {};
 
   if (typeof question !== 'string' || !question.trim()) return bad('Missing question');
   if (question.length > MAX_QUESTION_LEN) return bad('Η ερώτηση είναι πολύ μεγάλη.');
-  if (bookTitle && typeof bookTitle !== 'string') return bad('Invalid bookTitle');
+  // These go into the system prompt, so keep them short, single-line strings.
+  const bookTitle = cleanField(payload.bookTitle, 200);
+  const bookSubject = cleanField(payload.bookSubject, 80);
+  const bookLevel = cleanField(payload.bookLevel, 40);
+  const history = cleanHistory(payload.history);
 
   const q = question.trim();
 
@@ -139,8 +173,8 @@ export async function POST(req) {
 
   // 4. Call LLM: Groq primary, Gemini fallback
   try {
-    let result = await callGroq(systemPrompt, q);
-    if (!result.ok) result = await callGemini(systemPrompt, q);
+    let result = await callGroq(systemPrompt, q, history);
+    if (!result.ok) result = await callGemini(systemPrompt, q, history);
     if (!result.ok) return bad('Ο βοηθός είναι προσωρινά απασχολημένος.', 502);
     return Response.json({ answer: stripUrls(result.answer), sources }, { headers: { 'Cache-Control': 'no-store' } });
   } catch (err) {

@@ -29,6 +29,7 @@ export default function BookComments({ bookId }) {
   const [sending, setSending] = useState(false);
   const [error, setError] = useState('');
   const [ok, setOk] = useState(false);
+  const [pending, setPending] = useState(false); // sent, waiting for approval
 
   const fetchComments = useCallback(async () => {
     const sb = getSupabase();
@@ -41,6 +42,7 @@ export default function BookComments({ bookId }) {
       .limit(200);
     if (!err && data) setComments(data);
     setLoaded(true);
+    return !err && data ? data : null;
   }, [bookId]);
 
   useEffect(() => {
@@ -50,10 +52,11 @@ export default function BookComments({ bookId }) {
 
   async function submit(e) {
     e.preventDefault();
-    setError(''); setOk(false);
+    setError(''); setOk(false); setPending(false);
     const text = body.trim();
     if (hp) { setOk(true); setBody(''); return; } // honeypot: σιωπηλή απόρριψη bot
     if (text.length < 2) { setError('Γράψε λίγο περισσότερο 🙂'); return; }
+    if (/(https?:\/\/|www\.)/i.test(text)) { setError('Δεν επιτρέπονται σύνδεσμοι στα σχόλια.'); return; }
     if (text.length > MAX_BODY) { setError(`Πολύ μεγάλο σχόλιο (μέγιστο ${MAX_BODY} χαρακτήρες).`); return; }
     try {
       const last = parseInt(localStorage.getItem('portify_comment_last') || '0', 10);
@@ -78,8 +81,12 @@ export default function BookComments({ bookId }) {
       localStorage.setItem('portify_comment_last', String(Date.now()));
       if (name) localStorage.setItem('portify_comment_name', name);
     } catch {}
-    setBody(''); setOk(true);
-    fetchComments();
+    setBody('');
+    // With moderation on (supabase/comments_moderation.sql) a new comment is not
+    // listed until it is approved; without it, it shows up straight away.
+    const fresh = await fetchComments();
+    const listed = Array.isArray(fresh) && fresh.some(c => c.body === text);
+    if (listed) setOk(true); else setPending(true);
   }
 
   return (
@@ -125,6 +132,7 @@ export default function BookComments({ bookId }) {
         </div>
         {error && <p data-testid="comment-error" style={{ color: '#dc2626', fontSize: 13, marginTop: 8 }}>{error}</p>}
         {ok && <p data-testid="comment-success" style={{ color: '#16a34a', fontSize: 13, marginTop: 8 }}>✓ Το σχόλιό σου δημοσιεύτηκε!</p>}
+        {pending && <p data-testid="comment-pending" style={{ color: 'var(--text-2)', fontSize: 13, marginTop: 8 }}>✓ Το σχόλιό σου στάλθηκε και θα εμφανιστεί μόλις εγκριθεί.</p>}
       </form>
 
       {!loaded ? (

@@ -57,7 +57,7 @@ export default function PrivacyPage() {
       </p>
       <ul style={{ fontSize: 15, lineHeight: 1.8, color: 'var(--text-2)', paddingLeft: 22 }}>
         <li>Διαγράψεις όλα τα τοπικά δεδομένα: στις ρυθμίσεις του browser → Clear site data</li>
-        <li>Διαγράψεις τις αξιολογήσεις σου: Κουμπί "Διαγραφή" δίπλα σε κάθε αξιολόγηση</li>
+        <li>Διαγράψεις τις αξιολογήσεις σου: Κουμπί «Διαγραφή» δίπλα σε κάθε αξιολόγηση</li>
         <li>Ζητήσεις πλήρη διαγραφή: <a href="mailto:eisatoponai@gmail.com" style={{ color: 'var(--blue)' }}>eisatoponai@gmail.com</a></li>
       </ul>
 

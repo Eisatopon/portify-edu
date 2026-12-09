@@ -1,11 +1,13 @@
 'use client';
 import { useState, useRef, useEffect, useCallback } from 'react';
 
+// The assistant does not have the book's text, so each quick prompt is a
+// sentence starter: it goes into the input and the student adds the topic.
 const QUICK_PROMPTS = [
-  { label: '📝 Ασκήσεις', text: 'Δώσε μου μερικές ασκήσεις για εξάσκηση πάνω σε αυτό το κεφάλαιο' },
-  { label: '💡 Εξήγησέ μου', text: 'Εξήγησέ μου απλά και κατανοητά το βασικό περιεχόμενο του κεφαλαίου' },
-  { label: '📄 Περίληψη', text: 'Κάνε μου μια σύντομη περίληψη' },
-  { label: '❓ Ερωτήσεις', text: 'Γράψε μου ερωτήσεις για να εξασκηθώ' },
+  { label: '📝 Ασκήσεις', starter: 'Δώσε μου ασκήσεις για εξάσκηση στο θέμα: ' },
+  { label: '💡 Εξήγησέ μου', starter: 'Εξήγησέ μου απλά: ' },
+  { label: '📄 Περίληψη', starter: 'Κάνε μου μια σύντομη περίληψη για το θέμα: ' },
+  { label: '❓ Ερωτήσεις', starter: 'Γράψε μου ερωτήσεις για να εξασκηθώ στο θέμα: ' },
 ];
 
 const GENERAL_PROMPTS = [
@@ -141,7 +143,7 @@ export default function AiChatPanel({ bookTitle, bookSubject, bookLevel, bitstre
   const promptList = bookTitle ? QUICK_PROMPTS : GENERAL_PROMPTS;
   const [messages, setMessages] = useState([
     { id: 0, role: 'assistant', text: bookTitle
-        ? `Γεια! Είμαι ο AI βοηθός σου για το βιβλίο «${safeTitle}». Τι θέλεις να μάθεις;`
+        ? `Γεια! Είμαι ο AI βοηθός σου για το μάθημα του βιβλίου «${safeTitle}». Δεν έχω μπροστά μου το κείμενο του βιβλίου, οπότε πες μου το θέμα ή την ενότητα που σε ενδιαφέρει.`
         : 'Γεια! 👋 Είμαι ο AI βοηθός του Portify. Ρώτησέ με για οποιοδήποτε σχολικό βιβλίο, μάθημα ή άσκηση — Δημοτικό, Γυμνάσιο ή Λύκειο!' }
   ]);
   const [input, setInput] = useState('');
@@ -149,6 +151,10 @@ export default function AiChatPanel({ bookTitle, bookSubject, bookLevel, bitstre
   const [katexReady, setKatexReady] = useState(false);
   const messagesEndRef = useRef(null);
   const msgIdRef = useRef(1);
+  const inputRef = useRef(null);
+  // Latest messages, readable inside sendMessage without re-creating it.
+  const messagesRef = useRef(messages);
+  useEffect(() => { messagesRef.current = messages; }, [messages]);
 
   useEffect(() => {
     if (window.katex) { setKatexReady(true); return; }
@@ -180,6 +186,11 @@ export default function AiChatPanel({ bookTitle, bookSubject, bookLevel, bitstre
     const raw = (typeof textArg === 'string' ? textArg : input).trim();
     if (!raw || loading) return;
     const userMsg = raw.slice(0, 600);
+    // Earlier turns (not the greeting, not error notices) give follow-ups their context.
+    const history = messagesRef.current
+      .filter(m => m.id !== 0 && !m.err)
+      .slice(-6)
+      .map(m => ({ role: m.role, text: String(m.text || '') }));
     setInput('');
     setMessages(prev => [...prev, { id: msgIdRef.current++, role: 'user', text: userMsg }]);
     setLoading(true);
@@ -187,22 +198,35 @@ export default function AiChatPanel({ bookTitle, bookSubject, bookLevel, bitstre
       const res = await fetch('/api/ai-chat', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ question: userMsg, bookTitle, bookSubject, bookLevel, bitstreamId }),
+        body: JSON.stringify({ question: userMsg, bookTitle, bookSubject, bookLevel, bitstreamId, history }),
       });
       const data = await res.json().catch(() => ({}));
       if (res.status === 429) {
-        setMessages(prev => [...prev, { id: msgIdRef.current++, role: 'assistant', text: data.error || 'Πολλά αιτήματα. Δοκίμασε σε λίγο.' }]);
+        setMessages(prev => [...prev, { id: msgIdRef.current++, role: 'assistant', text: data.error || 'Πολλά αιτήματα. Δοκίμασε σε λίγο.', err: true }]);
       } else if (!res.ok) {
-        setMessages(prev => [...prev, { id: msgIdRef.current++, role: 'assistant', text: data.error || 'Κάτι πήγε στραβά. Δοκίμασε ξανά.' }]);
+        setMessages(prev => [...prev, { id: msgIdRef.current++, role: 'assistant', text: data.error || 'Κάτι πήγε στραβά. Δοκίμασε ξανά.', err: true }]);
       } else {
         setMessages(prev => [...prev, { id: msgIdRef.current++, role: 'assistant', text: data.answer, sources: data.sources || [] }]);
       }
     } catch {
-      setMessages(prev => [...prev, { id: msgIdRef.current++, role: 'assistant', text: 'Σφάλμα δικτύου. Δοκίμασε ξανά.' }]);
+      setMessages(prev => [...prev, { id: msgIdRef.current++, role: 'assistant', text: 'Σφάλμα δικτύου. Δοκίμασε ξανά.', err: true }]);
     } finally {
       setLoading(false);
     }
   }, [input, loading, bookTitle, bookSubject, bookLevel, bitstreamId]);
+
+  // Starters are completed by the student; ready-made questions are sent as they are.
+  const applyQuickPrompt = useCallback((qp) => {
+    if (qp.starter) {
+      setInput(qp.starter);
+      requestAnimationFrame(() => {
+        const el = inputRef.current;
+        if (el) { el.focus(); el.setSelectionRange(qp.starter.length, qp.starter.length); }
+      });
+    } else {
+      sendMessage(qp.text);
+    }
+  }, [sendMessage]);
 
   const panelStyle = {
     position: 'fixed', bottom: 0, right: 0, width: '100%', maxWidth: 420,
@@ -237,7 +261,7 @@ export default function AiChatPanel({ bookTitle, bookSubject, bookLevel, bitstre
         <div style={{ padding: '10px 14px', background: 'var(--white)', borderTop: '1px solid var(--border)', flexShrink: 0 }}>
           <div style={{ display: 'flex', gap: 6, overflowX: 'auto', paddingBottom: 8, WebkitOverflowScrolling: 'touch' }} data-testid="ai-quick-prompts">
             {promptList.map((qp, i) => (
-              <button key={i} onClick={() => sendMessage(qp.text)} disabled={loading} data-testid={`ai-quick-prompt-${i}`}
+              <button key={i} onClick={() => applyQuickPrompt(qp)} disabled={loading} data-testid={`ai-quick-prompt-${i}`}
                 style={{ flexShrink: 0, whiteSpace: 'nowrap', background: 'var(--bg)', border: '1px solid var(--border)', borderRadius: 999, padding: '6px 12px', fontSize: 12, color: 'var(--text-2)', cursor: loading ? 'default' : 'pointer', fontFamily: 'inherit', opacity: loading ? 0.5 : 1 }}>
                 {qp.label}
               </button>
@@ -247,6 +271,7 @@ export default function AiChatPanel({ bookTitle, bookSubject, bookLevel, bitstre
             <label htmlFor="ai-input" style={{ position: 'absolute', left: -9999 }}>Ερώτηση</label>
             <input
               id="ai-input"
+              ref={inputRef}
               value={input}
               onChange={e => setInput(e.target.value)}
               onKeyDown={e => e.key === 'Enter' && !loading && sendMessage()}
