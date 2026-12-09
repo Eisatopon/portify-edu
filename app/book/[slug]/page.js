@@ -2,6 +2,7 @@ import allBooks from '@/src/data/books.json';
 import { bookSlug, findBookBySlug } from '@/src/lib/slug';
 import { LEVEL_BADGE } from '@/src/lib/constants';
 import { getPsmaForBook } from '@/src/lib/psma';
+import { previewSrc } from '@/src/lib/cover';
 import bookTagsData from '@/src/data/bookTags.json';
 import { notFound } from 'next/navigation';
 import BookViewerClient from './BookViewerClient';
@@ -17,11 +18,12 @@ export async function generateMetadata({ params }) {
   const book = findBookBySlug(allBooks, slug);
   if (!book) return { title: 'Δεν βρέθηκε — Portify' };
 
-  const title = `${book.title} — ${book.publisher} · Portify`;
+  const pageTitle = `${book.title} — ${book.publisher}`; // layout template appends " · Portify"
+  const title = `${pageTitle} · Portify`;
   const description = `${book.title} (${book.gradeLabel}). Διάβασέ το online ή κατέβασέ το σε PDF. ${book.subject} — ${LEVEL_BADGE[book.level]?.label || ''}.`;
 
   return {
-    title,
+    title: pageTitle,
     description,
     alternates: { canonical: `/book/${slug}` },
     openGraph: {
@@ -60,6 +62,9 @@ export default async function BookPage({ params }) {
 
   const ratings = await fetchRatings(book.id);
   const psma = getPsmaForBook(book);
+  // Only the books the page can actually show (same level + subject: covers both
+  // "same package" and "other editions"), instead of shipping all 437 to the browser.
+  const relatedBooks = allBooks.filter(b => b.level === book.level && b.subject === book.subject);
   const lvlLabel = LEVEL_BADGE[book.level]?.label || book.level;
 
   const bookJsonLd = {
@@ -72,7 +77,7 @@ export default async function BookPage({ params }) {
     about: book.subject,
     educationalLevel: lvlLabel,
     audience: { '@type': 'EducationalAudience', educationalRole: 'student' },
-    image: book.thumbnail || undefined,
+    image: previewSrc(book) ? `${SITE_URL}${previewSrc(book)}` : undefined,
     url: `${SITE_URL}/book/${slug}`,
     isAccessibleForFree: true,
     license: 'https://creativecommons.org/licenses/by-nc-nd/4.0/',
@@ -93,7 +98,7 @@ export default async function BookPage({ params }) {
     itemListElement: [
       { '@type': 'ListItem', position: 1, name: 'Αρχική', item: SITE_URL },
       { '@type': 'ListItem', position: 2, name: lvlLabel, item: `${SITE_URL}/${book.level}` },
-      { '@type': 'ListItem', position: 3, name: book.subject, item: `${SITE_URL}/?level=${book.level}` },
+      { '@type': 'ListItem', position: 3, name: book.subject, item: `${SITE_URL}/${book.level}` },
       { '@type': 'ListItem', position: 4, name: book.title, item: `${SITE_URL}/book/${slug}` },
     ],
   };
@@ -102,7 +107,7 @@ export default async function BookPage({ params }) {
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(bookJsonLd) }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd) }} />
-      <BookViewerClient book={book} psma={psma} tags={bookTagsData[book.id] || []} />
+      <BookViewerClient book={book} psma={psma} tags={bookTagsData[book.id] || []} relatedBooks={relatedBooks} />
     </>
   );
 }

@@ -1,6 +1,7 @@
 // app/not-found.js — custom 404 for entire site
 import Link from 'next/link';
 import Image from 'next/image';
+import { coverSrc } from '@/src/lib/cover';
 import allBooks from '@/src/data/books.json';
 import { bookSlug } from '@/src/lib/slug';
 import { LEVEL_BADGE } from '@/src/lib/constants';
@@ -55,10 +56,10 @@ export default function NotFound() {
               return (
                 <Link key={book.id} href={`/book/${bookSlug(book)}`} style={{ textDecoration: 'none', color: 'inherit', display: 'block' }}>
                   <div style={{ background: 'var(--white)', border: '1px solid var(--border)', borderRadius: 10, padding: 10 }}>
-                    {book.thumbnail
+                    {coverSrc(book)
                       ? (
                         <div style={{ position: 'relative', width: '100%', aspectRatio: '5/7', borderRadius: 6, overflow: 'hidden' }}>
-                          <Image src={book.thumbnail} alt="" fill sizes="(max-width: 560px) 45vw, 160px" style={{ objectFit: 'cover' }} />
+                          <Image src={coverSrc(book)} alt="" fill sizes="(max-width: 560px) 45vw, 160px" style={{ objectFit: 'cover' }} />
                         </div>
                       )
                       : <div style={{ width: '100%', aspectRatio: '5/7', background: 'var(--bg)', borderRadius: 6 }} />}

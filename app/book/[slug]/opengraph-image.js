@@ -4,6 +4,9 @@ import { ImageResponse } from 'next/og';
 import allBooks from '@/src/data/books.json';
 import { findBookBySlug } from '@/src/lib/slug';
 import { LEVEL_BADGE } from '@/src/lib/constants';
+import { previewSrc } from '@/src/lib/cover';
+
+const SITE_URL = 'https://www.portify.gr';
 
 export const runtime = 'edge';
 export const alt = 'Portify βιβλίο';
@@ -36,8 +39,8 @@ export default async function og({ params }) {
       <div style={{ width: '100%', height: '100%', display: 'flex', flexDirection: 'row', background: `linear-gradient(135deg, ${bg.from} 0%, ${bg.to} 100%)`, padding: 60, color: '#fff', fontFamily: 'sans-serif' }}>
         {/* Cover thumbnail */}
         <div style={{ display: 'flex', flexShrink: 0, marginRight: 50 }}>
-          {book.thumbnail ? (
-            <img src={book.thumbnail} alt="" style={{ width: 340, height: 480, objectFit: 'cover', borderRadius: 12, boxShadow: '0 20px 60px rgba(0,0,0,0.5)' }} />
+          {previewSrc(book) ? (
+            <img src={`${SITE_URL}${previewSrc(book)}`} alt="" style={{ width: 340, height: 480, objectFit: 'cover', borderRadius: 12, boxShadow: '0 20px 60px rgba(0,0,0,0.5)' }} />
           ) : (
             <div style={{ width: 340, height: 480, borderRadius: 12, background: 'rgba(255,255,255,0.1)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 100 }}>📖</div>
           )}
