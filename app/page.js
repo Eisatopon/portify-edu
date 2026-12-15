@@ -17,6 +17,7 @@ import RecentlyViewed from '@/src/components/RecentlyViewed';
 import TrendingBooks from '@/src/components/TrendingBooks';
 import { bookSlug } from '@/src/lib/slug';
 import { bookKey } from '@/src/lib/bookKey';
+import ShareListButton from '@/src/components/ShareListButton';
 
 const LEVELS = [
   { key: 'dimotiko', label: 'Δημοτικό', icon: '🏫', grades: 'Α΄ – ΣΤ΄', color: '#166534', btnColor: '#16a34a', desc: 'Γλώσσα, Μαθηματικά, Ιστορία και άλλα για τις 6 τάξεις' },
@@ -391,6 +392,7 @@ function HomePageInner() {
                   {grade && <> · <strong>{grades.find(g => g.grade === grade)?.label}</strong></>}</>
                 )}
               </p>
+              {showFavs && favBooks.length > 0 && <ShareListButton books={favBooks} />}
               {!showFavs && query && <PsmaSearchResults query={query} books={allBooks} level={level} />}
               {!showFavs && sortedBooks.length > 1 && (
                 <div style={{ display: 'flex', alignItems: 'center', gap: 8, margin: '0 0 14px' }} data-testid="sort-control">
