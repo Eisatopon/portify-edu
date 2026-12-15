@@ -13,7 +13,7 @@ const SITE_URL = 'https://www.portify.gr';
 const ACCENT = '#1a4fa8';
 
 const bookById = {};
-for (const b of allBooks) bookById[b.id] = b;
+for (const b of allBooks) bookById[bookKey(b)] = b;
 
 export function generateStaticParams() {
   return Object.keys(tags).map((slug) => ({ slug }));
