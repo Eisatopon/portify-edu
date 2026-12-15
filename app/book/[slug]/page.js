@@ -110,7 +110,7 @@ export default async function BookPage({ params }) {
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(bookJsonLd) }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd) }} />
-      <BookViewerClient book={book} psma={psma} tags={bookTagsData[book.id] || []} relatedBooks={relatedBooks} />
+      <BookViewerClient book={book} psma={psma} tags={bookTagsData[bookKey(book)] || []} relatedBooks={relatedBooks} />
     </>
   );
 }

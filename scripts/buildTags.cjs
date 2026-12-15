@@ -1,4 +1,6 @@
-// scripts/buildTags.cjs — quality tags from books + ΨΜΑ. Topical nouns only, accented labels.
+// scripts/buildTags.cjs — tag pages from books + ΨΜΑ, limited to the curated
+// topics in scripts/tagTopics.cjs. Writes src/data/tags.json, bookTags.json and
+// tagRedirects.json (old one-word tag addresses → the topic that replaced them).
 const fs = require('fs');
 const path = require('path');
 const books = require('../src/data/books.json');
@@ -16,92 +18,87 @@ function getBitstreamId(url) {
 }
 const norm = (s) => String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/ς/g, 'σ');
 
-const STOP = new Set(['και','της','του','των','στο','στη','στον','στην','στις','στους','για','με','να','το','τον','την','τα','ενα','μια','ειναι','σε','απο','που','αυτο','αυτη','ολα','ολο','τησ','μου','σου','θα','δεν','κατα','προσ','ως','πωσ','τι','μεσα','τουσ','τισ','οταν','καθε','αυτα','αυτεσ','ολεσ','μονο','ποια','ποιο','ποιοσ','εχει','εχουν','κανε','εγινε']);
-const BLACKLIST = new Set([
-  // grades / levels
-  'λυκειου','λυκειο','γυμνασιου','γυμνασιο','δημοτικου','δημοτικο','ταξη','ταξησ','γενικου','γενικο','γενικησ','παιδειασ','προσανατολισμου','τευχοσ','τομοσ',
-  // structural / instructional
-  'βιβλιο','βιβλιου','κεφαλαιο','κεφαλαιου','ασκηση','ασκησεισ','ασκησεων','μαθημα','μαθηματοσ','μαθηματα','σελιδα','σελιδασ','εικονα','εικονεσ','φυλλο','φυλλα','εργασιασ','εργασια','εργασιεσ','δραστηριοτητα','δραστηριοτητεσ','ενοτητα','ενοτητασ','αναφορασ','αναφορα','μεροσ','γλωσσαρι','γλωσσαριο','υλικο','υλικου','σχεση','σχεσεισ','συμπληρωση','συμπληρωσε','συμπληρωστε','ερωτηση','ερωτησεισ','σωστο','σωστη','σωστεσ','λαθοσ','βρεσ','βρειτε','αντιστοιχισε','αντιστοιχιση','επελεξε','επιλεξε','προταση','προτασεισ','προτασεων','λεξη','λεξεισ','κειμενο','κειμενα','βιντεο','ματια','δομη','περιληψη','παρουσιαση','εισαγωγη','στηλη','καρτελα','κουιζ','τεστ','επαναληψη','πινακασ','σχημα','αρχειο','αρχειου','ολοκληρο','προεπισκοπηση','περιεχομενα','παραρτημα','θεμα','θεματα','παραδειγμα','τιτλοσ','συμφωνα','παρακατω','παραπανω','ακολουθα','ακολουθεσ','διπλανη','διπλανο',
-]);
+const TOPICS = require('./tagTopics.cjs');
+const bookKey = (b) => b.key || b.id;
+const MAX_BOOKS = 24, MAX_PSMA = 30, MAX_TAGS_PER_BOOK = 8;
 
-function tokens(s) {
-  return norm(s).split(/[^a-zα-ω0-9]+/).filter(t => t.length >= 5 && !STOP.has(t) && !BLACKLIST.has(t) && !/^\d/.test(t));
-}
-function originalWord(src, tok) {
-  for (const w of String(src).split(/[^A-Za-zΑ-Ωα-ωΆ-Ώά-ώϊϋΐΰ0-9]+/)) {
-    if (norm(w) === tok && w.length >= 5) return w[0].toUpperCase() + w.slice(1).toLowerCase();
+// form → topic
+const topics = TOPICS.map(([label, ...forms]) => ({ label, slug: slugify(label), forms, books: new Map(), psma: [] }));
+const byForm = new Map();
+for (const t of topics) {
+  for (const f of t.forms) {
+    if (f !== norm(f)) throw new Error(`Form "${f}" of "${t.label}" is not normalised (expected "${norm(f)}")`);
+    if (byForm.has(f)) throw new Error(`Form "${f}" is listed under both "${byForm.get(f).label}" and "${t.label}"`);
+    byForm.set(f, t);
   }
-  return null;
 }
+if (new Set(topics.map(t => t.slug)).size !== topics.length) throw new Error('Two topics share an address');
+
+// "Εννοιολογικός χάρτης" is a concept map, not a map.
+const MAPS = topics.find(t => t.label === 'Χάρτες');
+const CONCEPT_MAPS = topics.find(t => t.label === 'Εννοιολογικοί χάρτες');
+const topicsIn = (text) => {
+  const found = new Set(norm(text).split(/[^a-zα-ω0-9]+/).map(w => byForm.get(w)).filter(Boolean));
+  if (found.has(CONCEPT_MAPS)) found.delete(MAPS);
+  return found;
+};
 
 const bsToBook = {};
 for (const b of books) { const bs = getBitstreamId(b.pdfUrl); if (bs) bsToBook[bs] = b; }
 
-const map = new Map();
-const ensure = (t) => { if (!map.has(t)) map.set(t, { labels: {}, books: new Set(), psma: [] }); return map.get(t); };
-const addLabel = (e, lbl) => { if (lbl) e.labels[lbl] = (e.labels[lbl] || 0) + 1; };
-
 for (const b of books) {
-  const seen = new Set();
-  for (const src of [b.title, b.subject]) {
-    for (const tok of new Set(tokens(src))) {
-      if (seen.has(tok)) continue; seen.add(tok);
-      const e = ensure(tok); e.books.add(b.id); addLabel(e, originalWord(src, tok));
-    }
-  }
+  for (const t of topicsIn(`${b.title} ${b.subject}`)) t.books.set(bookKey(b), (t.books.get(bookKey(b)) || 0) + 5);
 }
 for (const [bs, list] of Object.entries(psma)) {
   const book = bsToBook[bs];
   for (const item of list) {
     if (!item || !item.title || !item.url) continue;
-    for (const tok of new Set(tokens(item.title))) {
-      const e = ensure(tok);
-      if (book) e.books.add(book.id);
-      if (e.psma.length < 20) e.psma.push({ t: item.title, u: item.url, p: item.page ?? null, b: book ? bookSlug(book) : null, bt: book ? book.title : null });
-      addLabel(e, originalWord(item.title, tok));
+    for (const t of topicsIn(item.title)) {
+      if (book) t.books.set(bookKey(book), (t.books.get(bookKey(book)) || 0) + 1);
+      t.psma.push({ t: item.title, u: item.url, p: item.page ?? null, bt: book ? book.title : null, k: book ? bookKey(book) : '' });
     }
   }
 }
 
-function bestLabel(labels, fb) {
-  const es = Object.entries(labels);
-  if (!es.length) return fb[0].toUpperCase() + fb.slice(1);
-  es.sort((a, b) => b[1] - a[1]);
-  return es[0][0];
-}
-
-// Build + quality gate: appears across >=2 books AND total related >=5
-let entries = [];
-for (const [tok, e] of map.entries()) {
-  const total = e.books.size + e.psma.length;
-  if (e.books.size < 2 || total < 5) continue;
-  const slug = slugify(tok);
-  if (!slug || slug.length < 4) continue;
-  entries.push({ tok, slug, e, total, bf: e.books.size });
-}
-// Keep the most useful ~700 (broad coverage but not junk)
-entries.sort((a, b) => b.total - a.total);
-entries = entries.slice(0, 700);
-
 const tags = {};
-const slugBf = {};
-for (const { slug, e, bf } of entries) {
-  tags[slug] = { label: bestLabel(e.labels, slug), books: [...e.books].slice(0, 15), psma: e.psma.slice(0, 20) };
-  slugBf[slug] = bf;
-}
-
-// bookTags: per book, pick 8 MOST SPECIFIC tags (lowest book-frequency) that survived
-const perBook = {};
-for (const { slug, e } of entries) {
-  for (const bid of e.books) (perBook[bid] = perBook[bid] || []).push(slug);
-}
 const bookTags = {};
-for (const [bid, slugs] of Object.entries(perBook)) {
-  const uniq = [...new Set(slugs)];
-  uniq.sort((a, b) => slugBf[a] - slugBf[b]); // specific first
-  bookTags[bid] = uniq.slice(0, 8).map(s => ({ slug: s, label: tags[s].label }));
+const kept = [];
+for (const t of topics) {
+  if (t.books.size + t.psma.length < 3) continue;
+  kept.push(t);
+  // Books with the most related material first.
+  const ranked = [...t.books.entries()].sort((a, b) => b[1] - a[1]).map(([k]) => k);
+  // Spread the material across books instead of listing one book's items only.
+  const perBook = new Map();
+  for (const p of t.psma) { if (!perBook.has(p.k)) perBook.set(p.k, []); perBook.get(p.k).push(p); }
+  const spread = [];
+  for (let i = 0; spread.length < MAX_PSMA && i < 50; i++) {
+    for (const list of perBook.values()) if (list[i] && spread.length < MAX_PSMA) spread.push(list[i]);
+  }
+  tags[t.slug] = {
+    label: t.label,
+    books: ranked.slice(0, MAX_BOOKS),
+    bookCount: ranked.length,
+    psmaCount: t.psma.length,
+    psma: spread.map(({ t: title, u, p, bt }) => ({ t: title, u, p, bt })),
+  };
 }
+// Per book: the topics it has the most material on.
+const perBookTopics = {};
+for (const t of kept) for (const [k, score] of t.books) (perBookTopics[k] || (perBookTopics[k] = [])).push([score, t]);
+for (const [k, list] of Object.entries(perBookTopics)) {
+  list.sort((a, b) => (b[0] - a[0]) || (a[1].books.size - b[1].books.size));
+  bookTags[k] = list.slice(0, MAX_TAGS_PER_BOOK).map(([, t]) => ({ slug: t.slug, label: t.label }));
+}
+// Old addresses were one word form each (see git history); send them to their topic.
+const redirects = {};
+for (const t of kept) for (const f of t.forms) { const old = slugify(f); if (old !== t.slug && old.length >= 4) redirects[old] = t.slug; }
+for (const t of kept) delete redirects[t.slug];
 
-fs.writeFileSync(path.join(__dirname, '../src/data/tags.json'), JSON.stringify(tags));
-fs.writeFileSync(path.join(__dirname, '../src/data/bookTags.json'), JSON.stringify(bookTags));
-console.log('tags:', Object.keys(tags).length, '| booksWithTags:', Object.keys(bookTags).length);
+const out = (name, data) => fs.writeFileSync(path.join(__dirname, '../src/data', name), JSON.stringify(data));
+out('tags.json', tags);
+out('bookTags.json', bookTags);
+out('tagRedirects.json', redirects);
+console.log('topics:', kept.length, 'of', topics.length, '| books with tags:', Object.keys(bookTags).length, '| redirects:', Object.keys(redirects).length);
+const dropped = topics.filter(t => !kept.includes(t)).map(t => t.label);
+if (dropped.length) console.log('no material found for:', dropped.join(', '));
