@@ -66,7 +66,9 @@ export default async function BookPage({ params }) {
   const psma = getPsmaForBook(book);
   // Only the books the page can actually show (same level + subject: covers both
   // "same package" and "other editions"), instead of shipping all 437 to the browser.
-  const relatedBooks = allBooks.filter(b => b.level === book.level && b.subject === book.subject);
+  const relatedBooks = allBooks
+    .filter(b => b.level === book.level && b.subject === book.subject)
+    .map(b => ({ ...b, psmaCount: getPsmaForBook(b).length }));
   const lvlLabel = LEVEL_BADGE[book.level]?.label || book.level;
 
   const bookJsonLd = {
