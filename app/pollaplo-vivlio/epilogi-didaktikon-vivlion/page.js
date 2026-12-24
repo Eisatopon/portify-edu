@@ -4,7 +4,7 @@ import SiteHeader from '@/src/components/SiteHeader';
 import FaqSection from '@/src/components/FaqSection';
 
 const SITE_URL = 'https://www.portify.gr';
-const ACCENT = '#1a4fa8';
+const ACCENT = 'var(--blue)';
 const PUBLISHED = '2026-07-04';
 
 export const metadata = {
@@ -51,7 +51,8 @@ export default function Page() {
   return (
     <>
       <SiteHeader />
-      <article id="main" style={{ maxWidth: 820, margin: '0 auto', padding: '32px 20px 80px' }}>
+      <main id="main" style={{ maxWidth: 820, margin: '0 auto', padding: '32px 20px 80px' }}>
+      <article>
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(articleJsonLd) }} />
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd) }} />
 
@@ -94,16 +95,17 @@ export default function Page() {
           Στο Portify μπορείς να βρεις και να κατεβάσεις τα σχολικά βιβλία πριν αποφασίσεις, ανά βαθμίδα και μάθημα, μαζί με τα Ψηφιακά Μαθησιακά Αντικείμενα.
         </p>
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10 }}>
-          <Link href="/pollaplo-vivlio" data-testid="cluster1-back-pillar" style={pill(ACCENT)}>← Οδηγός: Πολλαπλό Βιβλίο</Link>
+          <Link href="/pollaplo-vivlio" data-testid="cluster1-back-pillar" style={pill()}>← Οδηγός: Πολλαπλό Βιβλίο</Link>
           <Link href="/gymnasio" style={pillGhost()}>Βιβλία Γυμνασίου</Link>
           <Link href="/lykeio" style={pillGhost()}>Βιβλία Λυκείου</Link>
         </div>
 
         <FaqSection items={faqItems} accent={ACCENT} />
       </article>
+      </main>
     </>
   );
 }
 
-function pill(accent) { return { padding: '10px 16px', borderRadius: 999, background: accent, color: '#fff', textDecoration: 'none', fontWeight: 600, fontSize: 14 }; }
+function pill() { return { padding: '10px 16px', borderRadius: 999, background: 'var(--btn)', color: '#fff', textDecoration: 'none', fontWeight: 600, fontSize: 14 }; }
 function pillGhost() { return { padding: '10px 16px', borderRadius: 999, border: '1px solid var(--border, #e5e7eb)', color: 'var(--text-1)', background: 'var(--card, #fff)', textDecoration: 'none', fontWeight: 600, fontSize: 14 }; }

@@ -17,6 +17,8 @@ import MobileNav from '@/src/components/MobileNav';
 import RecentlyViewed from '@/src/components/RecentlyViewed';
 import TrendingBooks from '@/src/components/TrendingBooks';
 import { bookSlug } from '@/src/lib/slug';
+import { gradeInQuery, namesClass } from '@/src/lib/search';
+import { shortTypeLabel } from '@/src/lib/bookType';
 import { bookKey } from '@/src/lib/bookKey';
 import ShareListButton from '@/src/components/ShareListButton';
 
@@ -191,6 +193,10 @@ function HomePageInner() {
   // Once a choice is made the hero shrinks to its search box. While someone is
   // still typing it stays, so the box does not move under their fingers.
   const compact = !!(level || showFavs || (query && searched));
+  // Of the Lyceum we only have the first class, so say so instead of «not found».
+  const missingGrade = !showFavs && query && { 11: 'Β΄', 12: 'Γ΄' }[gradeInQuery(query)];
+  // Digital items are matched by title, so with a class in the query they only add noise above the books.
+  const showPsma = !showFavs && query && !missingGrade && !(filtered.length > 0 && namesClass(query));
   const displayBooks = showFavs ? favBooks : filtered;
 
   // Popularity sort — fetch aggregate ratings once, sort by (count, avg)
@@ -247,7 +253,7 @@ function HomePageInner() {
       <section className={`hero${compact ? ' compact' : ''}`}>
         <div className="hero-inner">
           <h1>Όλα τα σχολικά βιβλία<br /><em>σε ένα μέρος</em></h1>
-          <p className="hero-sub">Όλο το <strong>πολλαπλό βιβλίο</strong> και χιλιάδες <strong>Ψηφιακά Μαθησιακά Αντικείμενα (ΨΜΑ)</strong> — βίντεο, ασκήσεις &amp; διαδραστικό υλικό, όλα σε ένα μέρος</p>
+          <p className="hero-sub">Όλο το <strong>πολλαπλό βιβλίο</strong> και χιλιάδες <strong>Ψηφιακά Μαθησιακά Αντικείμενα (ΨΜΑ)</strong> — βίντεο, ασκήσεις &amp; διαδραστικό υλικό, για Δημοτικό, Γυμνάσιο και Α΄ Λυκείου</p>
 
           <div ref={searchRef} style={{ position: 'relative', maxWidth: 540, margin: '0 auto' }}>
             <form className="search-wrap" onSubmit={handleSearch} style={{ position: 'relative', maxWidth: '100%', margin: 0 }}>
@@ -255,7 +261,7 @@ function HomePageInner() {
               <input type="text" value={inputValue} onChange={e => { setInputValue(e.target.value); if (!level && !showFavs) setSearched(false); }}
                 onFocus={() => !searched && liveResults.length > 0 && setDropdownOpen(true)}
                 placeholder="π.χ. Μαθηματικά Γ΄ Γυμνασίου, Φυσική, Ιστορία..." />
-              <button type="button" className={`search-clear${inputValue ? ' visible' : ''}`} onClick={() => { clearSearch(); setDropdownOpen(false); }}>✕</button>
+              <button type="button" aria-label="Καθαρισμός αναζήτησης" className={`search-clear${inputValue ? ' visible' : ''}`} onClick={() => { clearSearch(); setDropdownOpen(false); }}>✕</button>
               <button type="submit" className="search-btn">Αναζήτηση</button>
             </form>
 
@@ -276,7 +282,7 @@ function HomePageInner() {
                       )}
                       <div style={{ flex: 1, minWidth: 0 }}>
                         <div style={{ fontSize: 13, fontWeight: 600, color: '#0f172a', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{book.title}</div>
-                        <div style={{ fontSize: 11, color: '#5d6b81', marginTop: 2 }}>{book.gradeLabel}</div>
+                        <div style={{ fontSize: 11, color: '#5d6b81', marginTop: 2, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{[book.gradeLabel, shortTypeLabel(book.type), book.publisher].filter(Boolean).join(' · ')}</div>
                       </div>
                       <span style={{ fontSize: 10, fontWeight: 600, padding: '2px 8px', borderRadius: 20, background: lc.bg, color: lc.text, flexShrink: 0 }}>{lc.label}</span>
                     </button>
@@ -389,7 +395,7 @@ function HomePageInner() {
                 )}
               </p>
               {showFavs && favBooks.length > 0 && <ShareListButton books={favBooks} />}
-              {!showFavs && query && <PsmaSearchResults query={query} books={allBooks} level={level} />}
+              {showPsma && <PsmaSearchResults query={query} books={allBooks} level={level} />}
               {!showFavs && sortedBooks.length > 1 && (
                 <div style={{ display: 'flex', alignItems: 'center', gap: 8, margin: '0 0 14px' }} data-testid="sort-control">
                   <label htmlFor="sortBy" style={{ fontSize: 13, color: 'var(--text-2)', fontWeight: 600 }}>Ταξινόμηση:</label>
@@ -410,9 +416,11 @@ function HomePageInner() {
                   {displayBooks.length === 0 ? (
                     <div className="empty-state">
                       <div className="empty-icon"><Icon name={showFavs ? 'heart' : 'book'} size={52} /></div>
-                      <h3>{showFavs ? 'Δεν έχεις αγαπημένα ακόμα' : (query ? 'Δεν βρέθηκαν βιβλία με αυτόν τον τίτλο' : 'Δεν βρέθηκαν βιβλία')}</h3>
-                      <p>{showFavs ? 'Πάτα την καρδιά σε ένα βιβλίο για να το αποθηκεύσεις' : (query ? 'Κανένας τίτλος βιβλίου δεν ταιριάζει. Δες παραπάνω αν βρέθηκε κάτι στο ψηφιακό υλικό, ή δοκίμασε άλλη λέξη.' : 'Δοκίμασε διαφορετικά φίλτρα')}</p>
-                      <button className="btn-reset" onClick={() => { clearAll(); setShowFavs(false); }}>Επιστροφή</button>
+                      <h3>{showFavs ? 'Δεν έχεις αγαπημένα ακόμα' : missingGrade ? `Δεν έχουμε ακόμη βιβλία για τη ${missingGrade} Λυκείου` : (query ? 'Δεν βρέθηκαν βιβλία με αυτόν τον τίτλο' : 'Δεν βρέθηκαν βιβλία')}</h3>
+                      <p>{showFavs ? 'Πάτα την καρδιά σε ένα βιβλίο για να το αποθηκεύσεις' : missingGrade ? 'Από το Λύκειο υπάρχουν προς το παρόν μόνο τα βιβλία της Α΄ τάξης.' : (query ? 'Κανένας τίτλος βιβλίου δεν ταιριάζει. Δες παραπάνω αν βρέθηκε κάτι στο ψηφιακό υλικό, ή δοκίμασε άλλη λέξη.' : 'Δοκίμασε διαφορετικά φίλτρα')}</p>
+                      {missingGrade
+                        ? <Link href="/lykeio" className="btn-reset" style={{ textDecoration: 'none', display: 'inline-block' }}>Δες την Α΄ Λυκείου</Link>
+                        : <button className="btn-reset" onClick={() => { clearAll(); setShowFavs(false); }}>Επιστροφή</button>}
                     </div>
                   ) : (
                     visibleBooks.map((book, i) => (

@@ -38,7 +38,7 @@ const SITE_URL = 'https://www.portify.gr';
 export const metadata = {
   metadataBase: new URL(SITE_URL),
   title: { default: 'Portify — Σχολικά Βιβλία', template: '%s · Portify' },
-  description: 'Όλα τα σχολικά βιβλία Δημοτικού, Γυμνασίου και Λυκείου σε PDF — και χιλιάδες Ψηφιακά Μαθησιακά Αντικείμενα (βίντεο, ασκήσεις, διαδραστικά). 437 βιβλία, γρήγορη αναζήτηση ανά τάξη και μάθημα, με δωρεάν AI βοηθό.',
+  description: '437 σχολικά βιβλία Δημοτικού, Γυμνασίου και Α΄ Λυκείου σε PDF, δωρεάν. Αναζήτηση ανά τάξη και μάθημα, ψηφιακό υλικό και AI βοηθός.',
   keywords: ['σχολικά βιβλία', 'PDF', 'δημοτικό', 'γυμνάσιο', 'λύκειο', 'Μελίσπη', 'βιβλία μαθητή', 'ΙΤΥΕ Διόφαντος'],
   authors: [{ name: 'Portify' }],
   applicationName: 'Portify',
@@ -48,7 +48,7 @@ export const metadata = {
   alternates: { canonical: '/' },
   openGraph: {
     title: 'Portify — Σχολικά Βιβλία',
-    description: 'Όλα τα σχολικά βιβλία Δημοτικού, Γυμνασίου και Λυκείου. 437 βιβλία σε ένα μέρος.',
+    description: '437 σχολικά βιβλία Δημοτικού, Γυμνασίου και Α΄ Λυκείου σε ένα μέρος.',
     url: SITE_URL,
     siteName: 'Portify',
     locale: 'el_GR',

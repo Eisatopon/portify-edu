@@ -62,7 +62,7 @@ export default function TrendingBooks({ allBooks }) {
                 <div style={{ fontSize: 12, fontWeight: 600, color: 'var(--text)', marginTop: 8, overflow: 'hidden', textOverflow: 'ellipsis', display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', minHeight: 32 }}>
                   {book.subject}
                 </div>
-                <div style={{ fontSize: 10, color: lc?.text, marginTop: 4, display: 'flex', justifyContent: 'space-between' }}>
+                <div style={{ fontSize: 10, color: lc?.ink, marginTop: 4, display: 'flex', justifyContent: 'space-between' }}>
                   <span>{lc?.label} · {book.gradeLabel}</span>
                   <span style={{ color: 'var(--amber)', fontWeight: 600 }}>★ {book.ratingCount}</span>
                 </div>

@@ -5,7 +5,7 @@ import Icon from './Icon';
 import { coverSrc } from '@/src/lib/cover';
 import Link from 'next/link';
 import { SUBJECT_ICONS, LEVEL_BADGE } from '@/src/lib/constants';
-import { isStudentBook, shortTypeLabel } from '@/src/lib/bookType';
+import { shortTypeLabel, typeDetail } from '@/src/lib/bookType';
 import { bookSlug } from '@/src/lib/slug';
 import StarRating from '@/src/components/StarRating';
 import { bookKey } from '@/src/lib/bookKey';
@@ -14,12 +14,12 @@ export default function BookCard({ book, isFav, onToggleFav }) {
   const [imgError, setImgError] = useState(false);
   const lc = LEVEL_BADGE[book.level];
   const icon = SUBJECT_ICONS[book.subject] || SUBJECT_ICONS.default;
-  const typeBadge = isStudentBook(book.type) ? '' : shortTypeLabel(book.type);
+  const typeBadge = shortTypeLabel(book.type);
   const slug = bookSlug(book);
 
   return (
     <div className="book-card">
-      <Link href={`/book/${slug}`} className="book-cover" style={{ position: 'relative', textDecoration: 'none' }} aria-label={`Άνοιγμα: ${book.title}`}>
+      <Link href={`/book/${slug}`} className="book-cover" style={{ position: 'relative', textDecoration: 'none' }} aria-label={`Άνοιγμα: ${book.title}, ${typeDetail(book.type)}`}>
         {coverSrc(book) && !imgError ? (
           <Image
             src={coverSrc(book)}
@@ -60,7 +60,7 @@ export default function BookCard({ book, isFav, onToggleFav }) {
           href={`/book/${slug}`}
           className="btn-pdf"
           style={{ flex: 1, textDecoration: 'none', textAlign: 'center', display: 'block' }}
-          aria-label={`Άνοιγμα: ${book.title}`}
+          aria-label={`Άνοιξε: ${book.title}, ${typeDetail(book.type)}`}
         >
           Άνοιξε
         </Link>
@@ -72,7 +72,7 @@ export default function BookCard({ book, isFav, onToggleFav }) {
             download
             className="btn-download"
             data-testid="card-download-btn"
-            aria-label={`Λήψη PDF: ${book.title}`}
+            aria-label={`Λήψη PDF: ${book.title}, ${typeDetail(book.type)}`}
             onClick={e => e.stopPropagation()}
             style={{ flexShrink: 0, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', minWidth: 44, padding: '0 12px', borderRadius: 8, border: '1px solid var(--border)', background: 'var(--white)', color: 'var(--blue)', fontSize: 16, fontWeight: 700, textDecoration: 'none', cursor: 'pointer' }}
           >

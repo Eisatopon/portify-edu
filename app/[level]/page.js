@@ -15,7 +15,7 @@ const SITE_URL = 'https://www.portify.gr';
 const LEVELS = {
   dimotiko: { label: 'Δημοτικό', genitive: 'Δημοτικού', grades: [1, 2, 3, 4, 5, 6], accent: 'var(--green)' },
   gymnasio: { label: 'Γυμνάσιο', genitive: 'Γυμνασίου', grades: [7, 8, 9], accent: 'var(--amber)' },
-  lykeio: { label: 'Λύκειο', genitive: 'Λυκείου', grades: [10, 11, 12], accent: '#7c3aed' },
+  lykeio: { label: 'Λύκειο', genitive: 'Α΄ Λυκείου', grades: [10, 11, 12], accent: '#7c3aed' },
 };
 
 export function generateStaticParams() {
@@ -125,6 +125,7 @@ export default async function LevelPage({ params }) {
         <p style={{ fontSize: 16, lineHeight: 1.6, color: 'var(--text-2)', maxWidth: 720, margin: 0 }}>
           {books.length} σχολικά βιβλία {cfg.genitive} διαθέσιμα δωρεάν. Κατέβασέ τα σε PDF,
           με γρήγορη αναζήτηση ανά τάξη και μάθημα και χιλιάδες Ψηφιακά Μαθησιακά Αντικείμενα (βίντεο, ασκήσεις, διαδραστικά).
+          {level === 'lykeio' && ' Για τη Β΄ και τη Γ΄ Λυκείου δεν έχουμε ακόμη βιβλία.'}
         </p>
         <nav className="grade-jump" aria-label="Τάξεις">
           {byGrade.map(({ grade, label, books: g }) => (

@@ -32,8 +32,8 @@ export default function SiteHeader({ home = false, onFavs, favCount = 0 }) {
         {home
           // On the home page a full reload returns it to its starting state.
           // eslint-disable-next-line @next/next/no-html-link-for-pages
-          ? <a href="/" className="logo" aria-label="Portify — Αρχική">{logo}</a>
-          : <Link href="/" className="logo" data-testid="brand-home" aria-label="Portify — Αρχική">{logo}</Link>}
+          ? <a href="/" className="logo">{logo}</a>
+          : <Link href="/" className="logo" data-testid="brand-home">{logo}</Link>}
         {!home && (
           <form action="/" className="header-search" role="search">
             <Icon name="search" size={18} />

@@ -47,7 +47,7 @@ export default function RecentlyViewed({ allBooks }) {
                 <div style={{ fontSize: 11, fontWeight: 600, color: 'var(--text)', marginTop: 6, overflow: 'hidden', textOverflow: 'ellipsis', display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', minHeight: 28 }}>
                   {book.subject}
                 </div>
-                <div style={{ fontSize: 10, color: lc?.text, marginTop: 2 }}>{lc?.label} · {book.gradeLabel}</div>
+                <div style={{ fontSize: 10, color: lc?.ink, marginTop: 2 }}>{lc?.label} · {book.gradeLabel}</div>
               </div>
             </Link>
           );
