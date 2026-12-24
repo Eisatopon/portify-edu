@@ -285,6 +285,9 @@ export default function AiChatPanel({ bookTitle, bookSubject, bookLevel, bitstre
               ›
             </button>
           </div>
+          <p style={{ margin: '8px 0 0', fontSize: 11, lineHeight: 1.4, textAlign: 'center', color: 'var(--text-2)' }}>
+            Ο βοηθός μπορεί να κάνει λάθη. Έλεγξε την απάντηση με το βιβλίο σου.
+          </p>
         </div>
       </div>
     </>
