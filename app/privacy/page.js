@@ -8,7 +8,7 @@ export const metadata = {
   robots: { index: true, follow: true },
 };
 
-const UPDATED = '27 Ιουνίου 2026';
+const UPDATED = '24 Δεκεμβρίου 2026';
 
 export default function PrivacyPage() {
   return (
@@ -27,7 +27,7 @@ export default function PrivacyPage() {
       <ul style={{ fontSize: 15, lineHeight: 1.8, color: 'var(--text-2)', paddingLeft: 22 }}>
         <li><strong>Anonymous session ID</strong> — Δημιουργείται τοπικά για να αποθηκεύονται τα αγαπημένα και οι αξιολογήσεις σου. Δεν περιέχει προσωπικά στοιχεία.</li>
         <li><strong>Αξιολογήσεις βιβλίων</strong> — Αποθηκεύονται στη βάση Supabase συνδεδεμένες με το anonymous session ID.</li>
-        <li><strong>Στατιστικά επισκεψιμότητας</strong> — Μέσω Google Analytics (αν είναι ενεργοποιημένο). Δεδομένα anonymized.</li>
+        <li><strong>Στατιστικά επισκεψιμότητας</strong> — Μέσω Cloudflare Web Analytics, για να ξέρουμε ποιες σελίδες διαβάζονται, χωρίς cookies. Αν είναι ενεργοποιημένο, και μέσω Google Analytics.</li>
         <li><strong>localStorage</strong> — Αγαπημένα, πρόσφατα είδες, προτίμηση theme, reading streak. Αποθηκεύονται μόνο στη συσκευή σου.</li>
       </ul>
 
@@ -45,7 +45,7 @@ export default function PrivacyPage() {
 
       <h2 style={{ fontSize: 20, fontWeight: 600, marginTop: 28, marginBottom: 10 }}>4. Τρίτοι πάροχοι</h2>
       <ul style={{ fontSize: 15, lineHeight: 1.8, color: 'var(--text-2)', paddingLeft: 22 }}>
-        <li><strong>Cloudflare</strong> — Hosting</li>
+        <li><strong>Cloudflare</strong> — Hosting και μέτρηση επισκέψεων</li>
         <li><strong>Supabase</strong> — Βάση δεδομένων για αξιολογήσεις</li>
         <li><strong>Groq</strong> — AI inference (όταν χρησιμοποιείς τον AI βοηθό)</li>
         <li><strong>ebooksdl.cti.gr</strong> — Πηγή PDF αρχείων (ΙΤΥΕ Διόφαντος)</li>
