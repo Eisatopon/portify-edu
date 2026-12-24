@@ -52,6 +52,18 @@ function stripUrls(text) {
     .trim();
 }
 
+// The chat window shows $math$, **bold** and «- » lists only, so turn the other
+// forms models like to use into those.
+function normaliseFormat(text) {
+  return String(text || '')
+    .replace(/\\\[([\s\S]+?)\\\]/g, (_, m) => `$$${m.replace(/\s+/g, ' ').trim()}$$`)
+    .replace(/\\\(([\s\S]+?)\\\)/g, (_, m) => `$${m.trim()}$`)
+    .replace(/\$\$([\s\S]+?)\$\$/g, (_, m) => `$$${m.replace(/\s+/g, ' ').trim()}$$`)
+    .replace(/^#{1,6}\s+\**(.+?)\**\s*$/gm, '**$1**')
+    .replace(/^\s*(?:-{3,}|\*{3,})\s*$/gm, '')
+    .replace(/^(\s*)[*•]\s+/gm, '$1- ');
+}
+
 // Build a RAG context block from the book's official Digital Learning Objects (ΨΜΑ).
 async function buildPsmaContext(env, bitstreamId, question) {
   const list = await loadPsmaShard(env, bitstreamId);
@@ -76,6 +88,7 @@ function buildSystemPrompt({ bookSubject, bookTitle, bookLevel, contextText }) {
 - Χώρισε την απάντηση σε σύντομες παραγράφους με κενή γραμμή ανάμεσά τους.
 - Για λίστες χρησιμοποίησε παύλα «- » στην αρχή κάθε γραμμής (μία ιδέα ανά γραμμή).
 - Χρησιμοποίησε **έντονα** μόνο για 1-2 λέξεις-κλειδιά, με φειδώ.
+- ΜΗ χρησιμοποιείς πίνακες ή επικεφαλίδες με #.
 - ΜΗΝ γράφεις ΠΟΤΕ διευθύνσεις URL, links ή «https://…» μέσα στο κείμενο.
 - Για μαθηματικούς τύπους χρησιμοποίησε LaTeX: inline $τύπος$ ή display $$τύπος$$.
 - Αν ρωτηθείς για κάτι εκτός του μαθήματος, εξήγησε φιλικά ότι μπορείς να βοηθήσεις μόνο για αυτό.
@@ -87,31 +100,46 @@ function buildSystemPrompt({ bookSubject, bookTitle, bookLevel, contextText }) {
 - Όταν εξηγείς ένα θέμα, βασίσου στις γενικές σου γνώσεις για την ύλη αυτής της τάξης και πες το απλά.${contextText}`;
 }
 
+// Tried in order: each model has its own daily allowance on the free plan, so
+// the second one keeps the assistant answering when the first is used up.
+// Groq retires models: check https://console.groq.com/docs/deprecations when
+// the assistant stops answering.
+const GROQ_MODELS = ['openai/gpt-oss-120b', 'openai/gpt-oss-20b'];
+
 async function callGroq(env, systemPrompt, question, history) {
   const apiKey = env.GROQ_API_KEY;
   if (!apiKey) return { ok: false, status: 500, error: 'no-groq-key' };
-  const res = await fetch('https://api.groq.com/openai/v1/chat/completions', {
-    method: 'POST',
-    headers: { Authorization: 'Bearer ' + apiKey, 'Content-Type': 'application/json' },
-    body: JSON.stringify({
-      model: 'llama-3.3-70b-versatile',
-      messages: [
-        { role: 'system', content: systemPrompt },
-        ...history.map((m) => ({ role: m.role, content: m.text })),
-        { role: 'user', content: question },
-      ],
-      temperature: 0.4,
-      max_tokens: 1024,
-    }),
-  });
-  if (!res.ok) {
-    const errText = await res.text();
-    console.error('Groq error:', res.status, errText.slice(0, 300));
-    return { ok: false, status: res.status };
+  let last = { ok: false, status: 502 };
+  for (const model of GROQ_MODELS) {
+    const res = await fetch('https://api.groq.com/openai/v1/chat/completions', {
+      method: 'POST',
+      headers: { Authorization: 'Bearer ' + apiKey, 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        model,
+        messages: [
+          { role: 'system', content: systemPrompt },
+          ...history.map((m) => ({ role: m.role, content: m.text })),
+          { role: 'user', content: question },
+        ],
+        temperature: 0.4,
+        // These models think before answering, and that counts here too.
+        max_completion_tokens: 2048,
+        reasoning_effort: 'low',
+        include_reasoning: false,
+      }),
+    });
+    if (res.ok) {
+      const data = await res.json();
+      const answer = data?.choices?.[0]?.message?.content;
+      if (answer) return { ok: true, answer };
+      last = { ok: false, status: 502 };
+      continue;
+    }
+    console.error('Groq error:', model, res.status, (await res.text()).slice(0, 300));
+    last = { ok: false, status: res.status };
+    if (res.status === 401) break; // wrong key: the other model would fail too
   }
-  const data = await res.json();
-  const answer = data?.choices?.[0]?.message?.content;
-  return answer ? { ok: true, answer } : { ok: false, status: 502 };
+  return last;
 }
 
 // Fallback provider (Google Gemini) using the user's own key.
@@ -173,9 +201,11 @@ export async function handleAiChat(req, env) {
     let result = await callGroq(env, systemPrompt, q, history);
     if (!result.ok) result = await callGemini(env, systemPrompt, q, history);
     if (!result.ok) return bad('Ο βοηθός είναι προσωρινά απασχολημένος.', 502);
-    return Response.json({ answer: stripUrls(result.answer), sources }, { headers: { 'Cache-Control': 'no-store' } });
+    return Response.json({ answer: stripUrls(normaliseFormat(result.answer)), sources }, { headers: { 'Cache-Control': 'no-store' } });
   } catch (err) {
     console.error('AI chat fatal:', err);
     return bad('Σφάλμα δικτύου. Δοκίμασε ξανά.', 500);
   }
 }
+
+export { normaliseFormat };
