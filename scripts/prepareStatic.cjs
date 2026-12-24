@@ -45,8 +45,19 @@ const maker = /return`__next\$\{(\w+)\.replace\(\/\\\/\/g,"\."\)\}\.txt`/;
 const hit = chunks.filter(f => maker.test(fs.readFileSync(f, 'utf8')));
 let renamed = 0;
 if (hit.length) {
-  for (const f of hit) {
-    fs.writeFileSync(f, fs.readFileSync(f, 'utf8').replace(maker, 'return`__next${$1.replace(/\\//g,".").replace(/\\$/g,"_")}.txt`'));
+  // The changed scripts also get a new name: browsers keep the old ones for a year.
+  const names = hit.map(f => {
+    const name = path.basename(f);
+    const fresh = name.replace(/\.js$/, '-p1.js');
+    fs.writeFileSync(path.join(path.dirname(f), fresh), fs.readFileSync(f, 'utf8').replace(maker, 'return`__next${$1.replace(/\\//g,".").replace(/\\$/g,"_")}.txt`'));
+    fs.unlinkSync(f);
+    return [name, fresh];
+  });
+  for (const f of walk(out)) {
+    if (!/\.(html|txt|js|json)$/.test(f)) continue;
+    const before = fs.readFileSync(f, 'utf8');
+    const after = names.reduce((text, [name, fresh]) => text.replaceAll(name, fresh), before);
+    if (after !== before) fs.writeFileSync(f, after);
   }
   for (const f of walk(out)) {
     const base = path.basename(f);
