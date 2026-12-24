@@ -4,7 +4,7 @@ import SiteHeader from '@/src/components/SiteHeader';
 import FaqSection from '@/src/components/FaqSection';
 
 const SITE_URL = 'https://www.portify.gr';
-const ACCENT = '#1a4fa8';
+const ACCENT = 'var(--blue)';
 const PUBLISHED = '2026-07-04';
 
 export const metadata = {
@@ -51,7 +51,8 @@ export default function Page() {
   return (
     <>
       <SiteHeader />
-      <article id="main" style={{ maxWidth: 820, margin: '0 auto', padding: '32px 20px 80px' }}>
+      <main id="main" style={{ maxWidth: 820, margin: '0 auto', padding: '32px 20px 80px' }}>
+      <article>
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(articleJsonLd) }} />
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd) }} />
 
@@ -79,21 +80,22 @@ export default function Page() {
 
         <h2 style={H2}>Βρες το βιβλίο σου ανά βαθμίδα</h2>
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10, marginBottom: 8 }}>
-          <Link href="/dimotiko" data-testid="cluster2-link-dimotiko" style={pill(ACCENT)}>Βιβλία Δημοτικού</Link>
-          <Link href="/gymnasio" data-testid="cluster2-link-gymnasio" style={pill(ACCENT)}>Βιβλία Γυμνασίου</Link>
-          <Link href="/lykeio" data-testid="cluster2-link-lykeio" style={pill(ACCENT)}>Βιβλία Λυκείου</Link>
+          <Link href="/dimotiko" data-testid="cluster2-link-dimotiko" style={pill()}>Βιβλία Δημοτικού</Link>
+          <Link href="/gymnasio" data-testid="cluster2-link-gymnasio" style={pill()}>Βιβλία Γυμνασίου</Link>
+          <Link href="/lykeio" data-testid="cluster2-link-lykeio" style={pill()}>Βιβλία Λυκείου</Link>
         </div>
 
         <h2 style={H2}>Θέλεις να μάθεις για το πολλαπλό βιβλίο;</h2>
         <p style={P}>
           Τα ψηφιακά βιβλία συνδέονται με τη μεγάλη μεταρρύθμιση του πολλαπλού βιβλίου. Διάβασε τον πλήρη οδηγό:
         </p>
-        <Link href="/pollaplo-vivlio" data-testid="cluster2-back-pillar" style={pill(ACCENT)}>← Οδηγός: Πολλαπλό Βιβλίο</Link>
+        <Link href="/pollaplo-vivlio" data-testid="cluster2-back-pillar" style={pill()}>← Οδηγός: Πολλαπλό Βιβλίο</Link>
 
         <FaqSection items={faqItems} accent={ACCENT} />
       </article>
+      </main>
     </>
   );
 }
 
-function pill(accent) { return { padding: '10px 16px', borderRadius: 999, background: accent, color: '#fff', textDecoration: 'none', fontWeight: 600, fontSize: 14 }; }
+function pill() { return { padding: '10px 16px', borderRadius: 999, background: 'var(--btn)', color: '#fff', textDecoration: 'none', fontWeight: 600, fontSize: 14 }; }

@@ -1,5 +1,5 @@
 import allBooks from '@/src/data/books.json';
-import { bookSlug, findBookBySlug } from '@/src/lib/slug';
+import { bookSlug, findBookBySlug, subjectSlug } from '@/src/lib/slug';
 import { LEVEL_BADGE } from '@/src/lib/constants';
 import { getPsmaForBook } from '@/src/lib/psma';
 import { previewSrc } from '@/src/lib/cover';
@@ -7,6 +7,7 @@ import bookTagsData from '@/src/data/bookTags.json';
 import { notFound } from 'next/navigation';
 import BookViewerClient from './BookViewerClient';
 import { bookKey } from '@/src/lib/bookKey';
+import { typeDetail } from '@/src/lib/bookType';
 
 const SITE_URL = 'https://www.portify.gr';
 
@@ -19,10 +20,13 @@ export async function generateMetadata({ params }) {
   const book = findBookBySlug(allBooks, slug);
   if (!book) return { title: 'Δεν βρέθηκε — Portify' };
 
-  const pageTitle = `${book.title} — ${book.publisher}`; // layout template appends " · Portify"
+  // Many books share title and publisher; the kind and volume tell them apart.
+  // Some titles are typed with a Latin A or B before the Greek numeral sign.
+  const name = book.title.replace(' - Γενικής Παιδείας', '').replace(/A΄/g, 'Α΄').replace(/B΄/g, 'Β΄');
+  const pageTitle = `${name}: ${typeDetail(book.type)} — ${book.publisher.replace(/^Εκδόσεις /i, '')}`; // layout template appends " · Portify"
   const title = `${pageTitle} · Portify`;
   const titleHasGrade = /(Δημοτικού|Γυμνασίου|Λυκείου)/.test(book.title);
-  const description = `${book.title}${titleHasGrade ? '' : ` (${book.gradeLabel})`} — ${book.publisher}. Κατέβασέ το δωρεάν σε PDF. ${book.subject} — ${LEVEL_BADGE[book.level]?.label || ''}.`;
+  const description = `${name}${titleHasGrade ? '' : ` (${book.gradeLabel})`}, ${typeDetail(book.type)} — ${book.publisher}. Κατέβασέ το δωρεάν σε PDF.`;
 
   return {
     title: pageTitle,
@@ -74,7 +78,7 @@ export default async function BookPage({ params }) {
   const bookJsonLd = {
     '@context': 'https://schema.org',
     '@type': 'Book',
-    name: book.title,
+    name: `${book.title}: ${typeDetail(book.type)}`,
     bookFormat: 'https://schema.org/EBook',
     inLanguage: 'el',
     publisher: { '@type': 'Organization', name: book.publisher },
@@ -101,7 +105,7 @@ export default async function BookPage({ params }) {
     itemListElement: [
       { '@type': 'ListItem', position: 1, name: 'Αρχική', item: SITE_URL },
       { '@type': 'ListItem', position: 2, name: lvlLabel, item: `${SITE_URL}/${book.level}` },
-      { '@type': 'ListItem', position: 3, name: book.subject, item: `${SITE_URL}/${book.level}` },
+      { '@type': 'ListItem', position: 3, name: book.subject, item: `${SITE_URL}/${book.level}/${subjectSlug(book.subject)}` },
       { '@type': 'ListItem', position: 4, name: book.title, item: `${SITE_URL}/book/${slug}` },
     ],
   };

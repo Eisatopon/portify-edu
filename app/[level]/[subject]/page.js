@@ -14,7 +14,7 @@ const SITE_URL = 'https://www.portify.gr';
 const LEVELS = {
   dimotiko: { label: 'Δημοτικό', genitive: 'Δημοτικού', grades: [1, 2, 3, 4, 5, 6], accent: 'var(--green)' },
   gymnasio: { label: 'Γυμνάσιο', genitive: 'Γυμνασίου', grades: [7, 8, 9], accent: 'var(--amber)' },
-  lykeio: { label: 'Λύκειο', genitive: 'Λυκείου', grades: [10, 11, 12], accent: '#7c3aed' },
+  lykeio: { label: 'Λύκειο', genitive: 'Α΄ Λυκείου', grades: [10, 11, 12], accent: '#7c3aed' },
 };
 
 // Resolve a subject slug back to its books within a level
@@ -125,7 +125,7 @@ export default async function SubjectPage({ params }) {
             {books.length} {books.length === 1 ? 'βιβλίο' : 'βιβλία'} για {subjName} {cfg.genitive}, δωρεάν.
             Κατέβασέ τα σε PDF, με Ψηφιακά Μαθησιακά Αντικείμενα (βίντεο, ασκήσεις, διαδραστικά).
           </p>
-          <Link href={`/${level}`} data-testid="subject-back-level" style={{ display: 'inline-block', marginTop: 16, padding: '10px 18px', borderRadius: 999, background: cfg.accent, color: '#fff', textDecoration: 'none', fontWeight: 600, fontSize: 14 }}>
+          <Link href={`/${level}`} data-testid="subject-back-level" className="back-level" style={{ '--accent': cfg.accent, display: 'inline-block', marginTop: 16, padding: '10px 18px', borderRadius: 999, color: '#fff', textDecoration: 'none', fontWeight: 600, fontSize: 14 }}>
             ← Όλα τα βιβλία {cfg.genitive}
           </Link>
         </header>

@@ -26,3 +26,8 @@ export function shortTypeLabel(type = '') {
     .trim();
   return label.length > 28 ? label.slice(0, 27) + '…' : label;
 }
+
+/** What tells apart books with the same title: «Τετράδιο εργασιών, Τεύχος Α΄». */
+export function typeDetail(type = '') {
+  return type.split(' - ').filter(p => p !== 'Βιβλίο μαθητή/μαθήτριας').join(', ') || 'Βιβλίο μαθητή';
+}

@@ -38,7 +38,7 @@ export default function NotFound() {
       </p>
 
       <div style={{ display: 'flex', gap: 12, justifyContent: 'center', flexWrap: 'wrap', marginBottom: 40 }}>
-        <Link href="/" style={{ background: 'var(--blue)', color: '#fff', padding: '11px 24px', borderRadius: 10, textDecoration: 'none', fontWeight: 600, fontSize: 15 }}>
+        <Link href="/" style={{ background: 'var(--btn)', color: '#fff', padding: '11px 24px', borderRadius: 10, textDecoration: 'none', fontWeight: 600, fontSize: 15 }}>
           Αρχική
         </Link>
         <Link href="/dimotiko" style={{ background: 'var(--white)', color: 'var(--text)', border: '1px solid var(--border)', padding: '11px 20px', borderRadius: 10, textDecoration: 'none', fontWeight: 600, fontSize: 15 }}>
@@ -71,7 +71,7 @@ export default function NotFound() {
                     <div style={{ fontSize: 12, fontWeight: 600, color: 'var(--text)', marginTop: 8, textAlign: 'left' }}>
                       {book.subject}
                     </div>
-                    <div style={{ fontSize: 10, color: lc?.text, marginTop: 2, textAlign: 'left' }}>{lc?.label} · {book.gradeLabel}</div>
+                    <div style={{ fontSize: 10, color: lc?.ink, marginTop: 2, textAlign: 'left' }}>{lc?.label} · {book.gradeLabel}</div>
                   </div>
                 </Link>
               );

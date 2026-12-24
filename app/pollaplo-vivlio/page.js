@@ -4,7 +4,7 @@ import SiteHeader from '@/src/components/SiteHeader';
 import FaqSection from '@/src/components/FaqSection';
 
 const SITE_URL = 'https://www.portify.gr';
-const ACCENT = '#1a4fa8';
+const ACCENT = 'var(--blue)';
 const PUBLISHED = '2026-07-04';
 const MODIFIED = '2026-07-04';
 
@@ -60,7 +60,8 @@ export default function PollaploVivlioPage() {
   return (
     <>
       <SiteHeader />
-      <article id="main" style={{ maxWidth: 820, margin: '0 auto', padding: '32px 20px 80px' }}>
+      <main id="main" style={{ maxWidth: 820, margin: '0 auto', padding: '32px 20px 80px' }}>
+      <article>
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(articleJsonLd) }} />
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd) }} />
 
@@ -127,18 +128,19 @@ export default function PollaploVivlioPage() {
           Στο Portify βρίσκεις όλα τα σχολικά βιβλία συγκεντρωμένα και οργανωμένα, μαζί με χιλιάδες ΨΜΑ και έναν AI βοηθό — δωρεάν. Ξεκίνα από τη βαθμίδα σου:
         </p>
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10, marginBottom: 8 }}>
-          <Link href="/dimotiko" data-testid="pillar-link-dimotiko" style={pill(ACCENT)}>Βιβλία Δημοτικού</Link>
-          <Link href="/gymnasio" data-testid="pillar-link-gymnasio" style={pill(ACCENT)}>Βιβλία Γυμνασίου</Link>
-          <Link href="/lykeio" data-testid="pillar-link-lykeio" style={pill(ACCENT)}>Βιβλία Λυκείου</Link>
-          <Link href="/pollaplo-vivlio/psifiaka-scholika-vivlia-pdf" data-testid="pillar-link-cluster2" style={pill(ACCENT)}>Ψηφιακά βιβλία σε PDF</Link>
+          <Link href="/dimotiko" data-testid="pillar-link-dimotiko" style={pill()}>Βιβλία Δημοτικού</Link>
+          <Link href="/gymnasio" data-testid="pillar-link-gymnasio" style={pill()}>Βιβλία Γυμνασίου</Link>
+          <Link href="/lykeio" data-testid="pillar-link-lykeio" style={pill()}>Βιβλία Λυκείου</Link>
+          <Link href="/pollaplo-vivlio/psifiaka-scholika-vivlia-pdf" data-testid="pillar-link-cluster2" style={pill()}>Ψηφιακά βιβλία σε PDF</Link>
         </div>
 
         <FaqSection items={faqItems} accent={ACCENT} />
       </article>
+      </main>
     </>
   );
 }
 
-function pill(accent) {
-  return { padding: '10px 16px', borderRadius: 999, background: accent, color: '#fff', textDecoration: 'none', fontWeight: 600, fontSize: 14 };
+function pill() {
+  return { padding: '10px 16px', borderRadius: 999, background: 'var(--btn)', color: '#fff', textDecoration: 'none', fontWeight: 600, fontSize: 14 };
 }

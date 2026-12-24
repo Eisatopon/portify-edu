@@ -4,7 +4,7 @@ import Link from 'next/link';
 
 export const metadata = {
   title: 'Σχετικά',
-  description: 'Μάθε για το Portify — δωρεάν ψηφιακή βιβλιοθήκη σχολικών βιβλίων Δημοτικού, Γυμνασίου και Λυκείου.',
+  description: 'Μάθε για το Portify — δωρεάν ψηφιακή βιβλιοθήκη σχολικών βιβλίων Δημοτικού, Γυμνασίου και Α΄ Λυκείου.',
   alternates: { canonical: '/about' },
 };
 
@@ -53,7 +53,7 @@ export default function AboutPage() {
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd) }} />
       <h1 style={{ fontSize: 32, fontWeight: 700, marginBottom: 16, color: 'var(--text)' }}>Σχετικά με το Portify</h1>
       <p style={{ fontSize: 17, lineHeight: 1.6, color: 'var(--text-2)', marginBottom: 20 }}>
-        Το <strong>Portify</strong> είναι μια δωρεάν ψηφιακή βιβλιοθήκη που συγκεντρώνει σε ένα μέρος τα σχολικά βιβλία Δημοτικού, Γυμνασίου και Λυκείου του ελληνικού εκπαιδευτικού συστήματος.
+        Το <strong>Portify</strong> είναι μια δωρεάν ψηφιακή βιβλιοθήκη που συγκεντρώνει σε ένα μέρος τα σχολικά βιβλία Δημοτικού, Γυμνασίου και Α΄ Λυκείου του ελληνικού εκπαιδευτικού συστήματος.
       </p>
 
       <h2 style={{ fontSize: 22, fontWeight: 600, marginTop: 28, marginBottom: 12, color: 'var(--text)' }}>Η αποστολή μας</h2>

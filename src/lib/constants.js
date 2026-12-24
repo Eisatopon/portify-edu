@@ -35,8 +35,9 @@ export const SUBJECT_ICONS = {
   'default':              '📖',
 };
 
+// text: on the badge's own light background. ink: on the page, follows the theme.
 export const LEVEL_BADGE = {
-  dimotiko: { bg: '#dcfce7', text: '#166534', label: 'Δημοτικό'  },
-  gymnasio: { bg: '#fef3c7', text: '#92400e', label: 'Γυμνάσιο' },
-  lykeio:   { bg: '#ede9fe', text: '#5b21b6', label: 'Λύκειο'   },
+  dimotiko: { bg: '#dcfce7', text: '#166534', ink: 'var(--green-deep)', label: 'Δημοτικό'  },
+  gymnasio: { bg: '#fef3c7', text: '#92400e', ink: 'var(--amber-deep)', label: 'Γυμνάσιο' },
+  lykeio:   { bg: '#ede9fe', text: '#5b21b6', ink: 'var(--violet-deep)', label: 'Λύκειο'   },
 };
