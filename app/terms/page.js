@@ -1,3 +1,4 @@
+import SiteHeader from '@/src/components/SiteHeader';
 // app/terms/page.js
 import Link from 'next/link';
 
@@ -11,10 +12,9 @@ const UPDATED = '27 Ιουνίου 2026';
 
 export default function TermsPage() {
   return (
+    <>
+    <SiteHeader />
     <main id="main" style={{ maxWidth: 760, margin: '0 auto', padding: '40px 20px' }}>
-      <nav style={{ fontSize: 14, marginBottom: 20 }}>
-        <Link href="/" style={{ color: 'var(--blue)', textDecoration: 'none' }}>← Αρχική</Link>
-      </nav>
       <h1 style={{ fontSize: 32, fontWeight: 700, marginBottom: 8 }}>Όροι Χρήσης</h1>
       <p style={{ fontSize: 13, color: 'var(--text-3)', marginBottom: 28 }}>Τελευταία ενημέρωση: {UPDATED}</p>
 
@@ -73,5 +73,6 @@ export default function TermsPage() {
         Ερωτήσεις: <a href="mailto:eisatoponai@gmail.com" style={{ color: 'var(--blue)' }}>eisatoponai@gmail.com</a>
       </p>
     </main>
+    </>
   );
 }

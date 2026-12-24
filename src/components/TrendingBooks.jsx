@@ -40,7 +40,7 @@ export default function TrendingBooks({ allBooks }) {
   return (
     <section style={{ maxWidth: 1100, margin: '32px auto 0', padding: '0 20px' }} aria-label="Δημοφιλή βιβλία">
       <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', marginBottom: 14, flexWrap: 'wrap', gap: 8 }}>
-        <h2 style={{ fontSize: 20, fontWeight: 700, color: 'var(--text)' }}>🔥 Τα πιο δημοφιλή</h2>
+        <h2 style={{ fontSize: 20, fontWeight: 700, color: 'var(--text)' }}>Τα πιο δημοφιλή</h2>
         <span style={{ fontSize: 12, color: 'var(--text-3)' }}>Με βάση τις αξιολογήσεις των χρηστών</span>
       </div>
       <div className="trending-grid">

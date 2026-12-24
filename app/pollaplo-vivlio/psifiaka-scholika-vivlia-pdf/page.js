@@ -1,6 +1,6 @@
 // app/pollaplo-vivlio/psifiaka-scholika-vivlia-pdf/page.js — cluster article (μαθητές/γονείς)
 import Link from 'next/link';
-import GuideTopBar from '@/src/components/GuideTopBar';
+import SiteHeader from '@/src/components/SiteHeader';
 import FaqSection from '@/src/components/FaqSection';
 
 const SITE_URL = 'https://www.portify.gr';
@@ -50,7 +50,7 @@ export default function Page() {
 
   return (
     <>
-      <GuideTopBar />
+      <SiteHeader />
       <article id="main" style={{ maxWidth: 820, margin: '0 auto', padding: '32px 20px 80px' }}>
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(articleJsonLd) }} />
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd) }} />

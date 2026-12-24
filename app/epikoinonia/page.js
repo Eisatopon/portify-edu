@@ -1,3 +1,4 @@
+import SiteHeader from '@/src/components/SiteHeader';
 // app/epikoinonia/page.js
 import Link from 'next/link';
 
@@ -9,10 +10,9 @@ export const metadata = {
 
 export default function ContactPage() {
   return (
+    <>
+    <SiteHeader />
     <main id="main" style={{ maxWidth: 680, margin: '0 auto', padding: '40px 20px' }}>
-      <nav style={{ fontSize: 14, marginBottom: 20 }}>
-        <Link href="/" style={{ color: 'var(--blue)', textDecoration: 'none' }}>← Αρχική</Link>
-      </nav>
       <h1 style={{ fontSize: 32, fontWeight: 700, marginBottom: 16, color: 'var(--text)' }}>Επικοινωνία</h1>
       <p style={{ fontSize: 17, lineHeight: 1.6, color: 'var(--text-2)', marginBottom: 24 }}>
         Έχεις ερώτηση, πρόταση ή βρήκες κάποιο πρόβλημα; Επικοινώνησε μαζί μας:
@@ -35,5 +35,6 @@ export default function ContactPage() {
         <li><strong>Αναφορά πνευματικών δικαιωμάτων</strong> — Επικοινώνησε άμεσα.</li>
       </ul>
     </main>
+    </>
   );
 }

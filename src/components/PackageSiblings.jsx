@@ -4,6 +4,7 @@
 // Renders nothing if the package has only 1 book (this one).
 import Image from 'next/image';
 import { coverSrc } from '@/src/lib/cover';
+import Icon from './Icon';
 import Link from 'next/link';
 import { getPackageForBook, bookPartLabel } from '@/src/lib/packages';
 import { bookSlug } from '@/src/lib/slug';
@@ -18,7 +19,7 @@ export default function PackageSiblings({ book, allBooks }) {
   return (
     <section className="pkg-siblings" aria-label="Άλλα βιβλία αυτού του πακέτου">
       <div className="pkg-header">
-        <div className="pkg-icon" aria-hidden="true">📦</div>
+        <div className="pkg-icon" aria-hidden="true"><Icon name="box" size={24} /></div>
         <div className="pkg-meta">
           <div className="pkg-eyebrow">Διδακτικό Πακέτο</div>
           <h2 className="pkg-title">{pkg.title}</h2>
@@ -36,7 +37,7 @@ export default function PackageSiblings({ book, allBooks }) {
             <div className="pkg-thumb">
               {coverSrc(b)
                 ? <Image src={coverSrc(b)} alt="" fill sizes="(max-width: 480px) 40vw, 160px" style={{ objectFit: 'cover' }} />
-                : <div className="pkg-thumb-placeholder">📕</div>}
+                : <div className="pkg-thumb-placeholder"><Icon name="book" size={40} /></div>}
             </div>
             <div className="pkg-card-body">
               <div className="pkg-card-part">{bookPartLabel(b)}</div>
@@ -48,9 +49,7 @@ export default function PackageSiblings({ book, allBooks }) {
 
       <style jsx>{`
         .pkg-siblings {
-          max-width: 1100px;
-          margin: 32px auto 0;
-          padding: 0 20px;
+          margin: 32px 0 0;
         }
         .pkg-header {
           display: flex;
@@ -68,7 +67,7 @@ export default function PackageSiblings({ book, allBooks }) {
           background: var(--white);
           border: 1px solid var(--border);
           display: flex; align-items: center; justify-content: center;
-          font-size: 22px;
+          color: var(--blue);
           flex-shrink: 0;
         }
         .pkg-meta { flex: 1; min-width: 0; }

@@ -1,3 +1,4 @@
+import SiteHeader from '@/src/components/SiteHeader';
 // app/about/page.js — με FAQ schema για rich snippets στο Google
 import Link from 'next/link';
 
@@ -30,7 +31,7 @@ const FAQS = [
   },
   {
     q: 'Μπορώ να κατεβάσω τα PDFs;',
-    a: 'Ναι, υπάρχει κουμπί κατεβάσματος ⬇ σε κάθε σελίδα βιβλίου. Τα PDFs είναι ιδιοκτησία του ΙΤΥΕ Διόφαντος.'
+    a: 'Ναι, υπάρχει κουμπί «Κατέβασε το βιβλίο (PDF)» σε κάθε σελίδα βιβλίου. Τα PDFs είναι ιδιοκτησία του ΙΤΥΕ Διόφαντος.'
   },
 ];
 
@@ -46,11 +47,10 @@ export default function AboutPage() {
   };
 
   return (
+    <>
+    <SiteHeader />
     <main id="main" style={{ maxWidth: 760, margin: '0 auto', padding: '40px 20px' }}>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd) }} />
-      <nav style={{ fontSize: 14, marginBottom: 20 }}>
-        <Link href="/" style={{ color: 'var(--blue)', textDecoration: 'none' }}>← Αρχική</Link>
-      </nav>
       <h1 style={{ fontSize: 32, fontWeight: 700, marginBottom: 16, color: 'var(--text)' }}>Σχετικά με το Portify</h1>
       <p style={{ fontSize: 17, lineHeight: 1.6, color: 'var(--text-2)', marginBottom: 20 }}>
         Το <strong>Portify</strong> είναι μια δωρεάν ψηφιακή βιβλιοθήκη που συγκεντρώνει σε ένα μέρος τα σχολικά βιβλία Δημοτικού, Γυμνασίου και Λυκείου του ελληνικού εκπαιδευτικού συστήματος.
@@ -88,5 +88,6 @@ export default function AboutPage() {
         Τα βιβλία προέρχονται από την <a href="https://ebooksdl.cti.gr" target="_blank" rel="noopener noreferrer" style={{ color: 'var(--blue)' }}>Ψηφιακή Βιβλιοθήκη Μελίσπη</a> του ΙΤΥΕ Διόφαντος και αναπαράγονται για εκπαιδευτικούς σκοπούς. Όλα τα πνευματικά δικαιώματα ανήκουν στους νόμιμους κατόχους τους.
       </p>
     </main>
+    </>
   );
 }

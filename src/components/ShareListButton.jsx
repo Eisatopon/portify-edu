@@ -25,7 +25,7 @@ export default function ShareListButton({ books }) {
 
   return (
     <div data-testid="share-list" style={{ background: 'var(--white)', border: '1px solid var(--border)', borderRadius: 12, padding: 14, margin: '0 0 16px' }}>
-      <div style={{ fontSize: 14, fontWeight: 700, color: 'var(--text)', marginBottom: 4 }}>🔗 Μοίρασε τη λίστα σου</div>
+      <div style={{ fontSize: 14, fontWeight: 700, color: 'var(--text)', marginBottom: 4 }}>Μοίρασε τη λίστα σου</div>
       <p style={{ fontSize: 13, color: 'var(--text-2)', margin: '0 0 10px' }}>
         Φτιάξε έναν σύνδεσμο με τα αγαπημένα σου, για μαθητές ή συναδέλφους. Δεν χρειάζεται εγγραφή.
       </p>

@@ -1,7 +1,7 @@
 // app/[level]/[subject]/page.js — per-subject SEO landing pages, e.g. /lykeio/mathimatika
 import Link from 'next/link';
-import Image from 'next/image';
-import { coverSrc, smallCoverSrc } from '@/src/lib/cover';
+import BookRow from '@/src/components/BookRow';
+import SiteHeader from '@/src/components/SiteHeader';
 import { notFound } from 'next/navigation';
 import allBooks from '@/src/data/books.json';
 import { GRADE_LABELS } from '@/src/lib/constants';
@@ -104,15 +104,8 @@ export default async function SubjectPage({ params }) {
 
   return (
     <>
-      <div style={{ borderBottom: '1px solid var(--border, #e5e7eb)', background: 'var(--card, #fff)' }}>
-        <div style={{ maxWidth: 1080, margin: '0 auto', padding: '14px 20px' }}>
-          <Link href="/" data-testid="subject-brand-home" style={{ textDecoration: 'none', display: 'inline-flex', alignItems: 'baseline', gap: 8 }}>
-            <span style={{ fontSize: 20, fontWeight: 800, color: 'var(--text-1)' }}>Portify</span>
-            <span style={{ fontSize: 13, color: 'var(--text-3)' }}>Σχολικά Βιβλία</span>
-          </Link>
-        </div>
-      </div>
-      <main id="main" style={{ maxWidth: 1080, margin: '0 auto', padding: '32px 20px 80px' }}>
+      <SiteHeader />
+      <main id="main" style={{ maxWidth: 1120, margin: '0 auto', padding: '32px 20px 80px' }}>
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(itemListJsonLd) }} />
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd) }} />
 
@@ -145,16 +138,7 @@ export default async function SubjectPage({ params }) {
             <ul style={{ listStyle: 'none', padding: 0, margin: 0, display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(260px, 1fr))', gap: 12 }}>
               {gradeBooks.map((b) => (
                 <li key={bookKey(b)}>
-                  <Link href={`/book/${bookSlug(b)}`} data-testid={`subject-book-link-${bookSlug(b)}`} style={{ display: 'flex', gap: 12, alignItems: 'center', padding: 12, borderRadius: 12, border: '1px solid var(--border, #e5e7eb)', textDecoration: 'none', background: 'var(--card, #fff)' }}>
-                    {coverSrc(b) ? (
-                      <Image src={smallCoverSrc(b)} alt={b.title} width={44} height={60} style={{ width: 44, height: 60, objectFit: 'cover', borderRadius: 6, flexShrink: 0 }} />
-                    ) : null}
-                    <span style={{ minWidth: 0 }}>
-                      <span style={{ display: 'block', fontSize: 14, fontWeight: 600, color: 'var(--text-1)', lineHeight: 1.3 }}>{b.title}</span>
-                      {b.type ? <span style={{ display: 'block', fontSize: 12, fontWeight: 600, color: 'var(--text-2)', marginTop: 2 }}>{b.type}</span> : null}
-                      <span style={{ display: 'block', fontSize: 12, color: 'var(--text-3)', marginTop: 3 }}>{b.publisher}</span>
-                    </span>
-                  </Link>
+                  <BookRow book={b} title={b.publisher} testId={`subject-book-link-${bookSlug(b)}`} />
                 </li>
               ))}
             </ul>

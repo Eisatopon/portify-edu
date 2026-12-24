@@ -1,7 +1,9 @@
 // app/[level]/page.js — real, indexable per-level landing pages: /dimotiko, /gymnasio, /lykeio
 import Link from 'next/link';
-import Image from 'next/image';
-import { coverSrc, smallCoverSrc } from '@/src/lib/cover';
+import BookRow, { BookThumb, titleWithoutGrade } from '@/src/components/BookRow';
+import Icon from '@/src/components/Icon';
+import SiteHeader from '@/src/components/SiteHeader';
+import { coverSrc } from '@/src/lib/cover';
 import { notFound } from 'next/navigation';
 import allBooks from '@/src/data/books.json';
 import { GRADE_LABELS } from '@/src/lib/constants';
@@ -34,6 +36,12 @@ export async function generateMetadata({ params }) {
     openGraph: { title, description, url: `${SITE_URL}/${level}`, images: ['/og-image.png'] },
     twitter: { card: 'summary_large_image', title, description },
   };
+}
+
+function bySubject(books) {
+  const groups = new Map();
+  for (const b of books) groups.set(b.subject, [...(groups.get(b.subject) || []), b]);
+  return [...groups].map(([subject, list]) => ({ subject, books: list }));
 }
 
 export default async function LevelPage({ params }) {
@@ -99,15 +107,8 @@ export default async function LevelPage({ params }) {
 
   return (
     <>
-      <div style={{ borderBottom: '1px solid var(--border, #e5e7eb)', background: 'var(--card, #fff)' }}>
-        <div style={{ maxWidth: 1080, margin: '0 auto', padding: '14px 20px' }}>
-          <Link href="/" data-testid="level-brand-home" style={{ textDecoration: 'none', display: 'inline-flex', alignItems: 'baseline', gap: 8 }}>
-            <span style={{ fontSize: 20, fontWeight: 800, color: 'var(--text-1)' }}>Portify</span>
-            <span style={{ fontSize: 13, color: 'var(--text-3)' }}>Σχολικά Βιβλία</span>
-          </Link>
-        </div>
-      </div>
-    <main id="main" style={{ maxWidth: 1080, margin: '0 auto', padding: '32px 20px 80px' }}>
+      <SiteHeader />
+    <main id="main" style={{ maxWidth: 1120, margin: '0 auto', padding: '32px 20px 80px' }}>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(itemListJsonLd) }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd) }} />
 
@@ -125,16 +126,12 @@ export default async function LevelPage({ params }) {
           {books.length} σχολικά βιβλία {cfg.genitive} διαθέσιμα δωρεάν. Κατέβασέ τα σε PDF,
           με γρήγορη αναζήτηση ανά τάξη και μάθημα και χιλιάδες Ψηφιακά Μαθησιακά Αντικείμενα (βίντεο, ασκήσεις, διαδραστικά).
         </p>
-        <Link
-          href={`/?level=${level}`}
-          data-testid="level-interactive-cta"
-          style={{
-            display: 'inline-block', marginTop: 16, padding: '10px 18px', borderRadius: 999,
-            background: cfg.accent, color: '#fff', textDecoration: 'none', fontWeight: 600, fontSize: 14,
-          }}
-        >
-          Αναζήτηση με φίλτρα →
-        </Link>
+        <nav className="grade-jump" aria-label="Τάξεις">
+          {byGrade.map(({ grade, label, books: g }) => (
+            <a key={grade} href={`#taxi-${grade}`} style={{ '--accent': cfg.accent }}>{label} <span>{g.length}</span></a>
+          ))}
+          <Link href={`/?level=${level}`} data-testid="level-interactive-cta" className="grade-jump-filter"><Icon name="filter" size={16} /> Φίλτρα</Link>
+        </nav>
       </header>
 
       {subjects.length > 0 && (
@@ -142,7 +139,7 @@ export default async function LevelPage({ params }) {
           <h2 style={{ fontSize: 20, margin: '0 0 14px', color: 'var(--text-1)', borderLeft: `3px solid ${cfg.accent}`, paddingLeft: 10 }}>
             Μαθήματα
           </h2>
-          <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10 }}>
+          <div className="subject-pills">
             {subjects.map((s) => (
               <Link
                 key={s.slug}
@@ -161,33 +158,34 @@ export default async function LevelPage({ params }) {
       )}
 
       {byGrade.map(({ grade, label, books: gradeBooks }) => (
-        <section key={grade} style={{ marginBottom: 36 }}>
+        <section key={grade} id={`taxi-${grade}`} className="grade-section" style={{ marginBottom: 36 }}>
           <h2 style={{ fontSize: 20, margin: '0 0 14px', color: 'var(--text-1)', borderLeft: `3px solid ${cfg.accent}`, paddingLeft: 10 }}>
             {label} <span style={{ color: 'var(--text-3)', fontWeight: 400, fontSize: 15 }}>({gradeBooks.length})</span>
           </h2>
-          <ul style={{ listStyle: 'none', padding: 0, margin: 0, display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(260px, 1fr))', gap: 12 }}>
-            {gradeBooks.map((b) => (
-              <li key={bookKey(b)}>
-                <Link
-                  href={`/book/${bookSlug(b)}`}
-                  data-testid={`level-book-link-${bookSlug(b)}`}
-                  style={{
-                    display: 'flex', gap: 12, alignItems: 'center', padding: 12, borderRadius: 12,
-                    border: '1px solid var(--border, #e5e7eb)', textDecoration: 'none', background: 'var(--card, #fff)',
-                  }}
-                >
-                  {coverSrc(b) ? (
-                    <Image src={smallCoverSrc(b)} alt={b.title} width={44} height={60} style={{ width: 44, height: 60, objectFit: 'cover', borderRadius: 6, flexShrink: 0 }} />
-                  ) : null}
-                  <span style={{ minWidth: 0 }}>
-                    <span style={{ display: 'block', fontSize: 14, fontWeight: 600, color: 'var(--text-1)', lineHeight: 1.3 }}>{b.title}</span>
-                    {b.type ? <span style={{ display: 'block', fontSize: 12, fontWeight: 600, color: 'var(--text-2)', marginTop: 2 }}>{b.type}</span> : null}
-                    <span style={{ display: 'block', fontSize: 12, color: 'var(--text-3)', marginTop: 3 }}>{b.subject} · {b.publisher}</span>
-                  </span>
-                </Link>
-              </li>
+          <div className="subject-groups">
+            {bySubject(gradeBooks).map(({ subject, books: group }) => (group.length === 1
+              ? <BookRow key={subject} book={group[0]} title={titleWithoutGrade(group[0].title)} detail={group[0].publisher} testId={`level-book-link-${bookSlug(group[0])}`} />
+              : (
+                <details key={subject} className="subject-group" data-testid="subject-group">
+                  <summary>
+                    <BookThumb book={group.find((b) => coverSrc(b)) || group[0]} />
+                    <span className="book-row-text">
+                      <span className="book-row-title">{subject}</span>
+                      <span className="book-row-type">{group.length} βιβλία</span>
+                    </span>
+                    <Icon name="down" size={20} />
+                  </summary>
+                  <ul className="subject-group-books">
+                    {group.map((b) => (
+                      <li key={bookKey(b)}>
+                        <BookRow book={b} title={b.publisher} detail={null} testId={`level-book-link-${bookSlug(b)}`} />
+                      </li>
+                    ))}
+                  </ul>
+                </details>
+              )
             ))}
-          </ul>
+          </div>
         </section>
       ))}
 

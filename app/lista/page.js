@@ -1,5 +1,5 @@
 import { Suspense } from 'react';
-import GuideTopBar from '@/src/components/GuideTopBar';
+import SiteHeader from '@/src/components/SiteHeader';
 import SharedList from './SharedList';
 
 // Lists are made by visitors and live only in their address, so they are not
@@ -13,7 +13,7 @@ export const metadata = {
 export default function ListPage() {
   return (
     <>
-      <GuideTopBar />
+      <SiteHeader />
       <main id="main" style={{ maxWidth: 1100, margin: '0 auto', padding: '32px 20px 80px' }}>
         <Suspense fallback={null}><SharedList /></Suspense>
       </main>

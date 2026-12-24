@@ -1,4 +1,5 @@
 'use client';
+import Icon from './Icon';
 import { useRouter, usePathname } from 'next/navigation';
 
 export default function MobileNav() {
@@ -24,15 +25,15 @@ export default function MobileNav() {
   return (
     <nav className="mobile-nav" aria-label="Κάτω πλοήγηση κινητού">
       <button onClick={() => router.push('/')} className={isHome ? 'active' : ''} aria-label="Αρχική">
-        <span className="mn-icon" aria-hidden="true">🏠</span>
+        <span className="mn-icon" aria-hidden="true"><Icon name="home" size={22} /></span>
         <span className="mn-label">Αρχική</span>
       </button>
       <button onClick={goFavs} aria-label="Αγαπημένα">
-        <span className="mn-icon" aria-hidden="true">❤️</span>
+        <span className="mn-icon" aria-hidden="true"><Icon name="heart" size={22} /></span>
         <span className="mn-label">Αγαπημένα</span>
       </button>
       <button onClick={openFilters} aria-label="Φίλτρα">
-        <span className="mn-icon" aria-hidden="true">🎛</span>
+        <span className="mn-icon" aria-hidden="true"><Icon name="filter" size={22} /></span>
         <span className="mn-label">Φίλτρα</span>
       </button>
 
