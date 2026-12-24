@@ -96,6 +96,8 @@ function buildSystemPrompt({ bookSubject, bookTitle, bookLevel, contextText }) {
 ΓΛΩΣΣΑ (πολύ σημαντικό, σε διαβάζουν μαθητές):
 - Γράφε άψογα νέα ελληνικά: σωστή ορθογραφία, σωστοί τόνοι, σωστό γένος και πτώση, φυσική σύνταξη. Μη μεταφράζεις κατά λέξη από τα αγγλικά.
 - Χρησιμοποίησε την ορολογία των ελληνικών σχολικών βιβλίων. Παραδείγματα: «οι κάθετες πλευρές» και «η υποτείνουσα» του ορθογωνίου τριγώνου, «η διακρίνουσα», «δευτεροβάθμια εξίσωση» ή «εξίσωση δευτέρου βαθμού», «οι ρίζες ή λύσεις της εξίσωσης», «ο αριθμητής», «ο παρονομαστής», «η δύναμη με βάση α και εκθέτη ν», «η παράγωγος», «το ουσιαστικό», «το ρήμα», «η επιτάχυνση».
+- Στα κλάσματα λέμε «μετατρέπουμε σε ισοδύναμα (ίσα) κλάσματα με κοινό παρονομαστή», ποτέ ότι το κλάσμα «μεγαλώνει».
+- Στη γραμματική ξεχώριζε το επίθετο από το επίρρημα (στο «πολύ γρήγορος» το «πολύ» είναι επίρρημα).
 - Αν δεν είσαι σίγουρος για έναν όρο, περίγραψέ τον με απλά λόγια αντί να επινοήσεις λέξη.
 - Στα μαθηματικά γράφε τους αριθμούς με υποδιαστολή κόμμα (π.χ. 2,5).
 - Πριν απαντήσεις, ξαναδιάβασε το κείμενό σου, διόρθωσε λάθη στη γλώσσα και έλεγξε τις πράξεις. Δώσε μόνο το τελικό κείμενο.
@@ -108,16 +110,20 @@ function buildSystemPrompt({ bookSubject, bookTitle, bookLevel, contextText }) {
 }
 
 // Tried in order: each model has its own daily allowance on the free plan, so
-// the second one keeps the assistant answering when the first is used up.
+// the next one keeps the assistant answering when the first is used up.
 // Groq retires models: check https://console.groq.com/docs/deprecations when
 // the assistant stops answering.
-const GROQ_MODELS = ['openai/gpt-oss-120b', 'openai/gpt-oss-20b'];
+const GROQ_MODELS = [
+  { model: 'qwen/qwen3.8-27b', reasoning_effort: 'low' },
+  { model: 'openai/gpt-oss-120b', reasoning_effort: 'medium' },
+  { model: 'openai/gpt-oss-20b', reasoning_effort: 'medium' },
+];
 
 async function callGroq(env, systemPrompt, question, history) {
   const apiKey = env.GROQ_API_KEY;
   if (!apiKey) return { ok: false, status: 500, error: 'no-groq-key' };
   let last = { ok: false, status: 502 };
-  for (const model of GROQ_MODELS) {
+  for (const { model, reasoning_effort } of GROQ_MODELS) {
     const res = await fetch('https://api.groq.com/openai/v1/chat/completions', {
       method: 'POST',
       headers: { Authorization: 'Bearer ' + apiKey, 'Content-Type': 'application/json' },
@@ -131,14 +137,15 @@ async function callGroq(env, systemPrompt, question, history) {
         temperature: 0.2,
         // These models think before answering, and that counts here too.
         max_completion_tokens: 2500,
-        reasoning_effort: 'medium', // leaves room to proofread the Greek
+        reasoning_effort,
         include_reasoning: false,
       }),
     });
     if (res.ok) {
       const data = await res.json();
-      const answer = data?.choices?.[0]?.message?.content;
-      if (answer) return { ok: true, answer };
+      const answer = (data?.choices?.[0]?.message?.content || '').replace(/<think>[\s\S]*?(<\/think>|$)/g, '').trim();
+      if (answer) return { ok: true, answer, model };
+      console.error('Groq empty answer:', model, data?.choices?.[0]?.finish_reason);
       last = { ok: false, status: 502 };
       continue;
     }
@@ -173,7 +180,7 @@ async function callGemini(env, systemPrompt, question, history) {
   }
   const data = await res.json();
   const answer = data?.candidates?.[0]?.content?.parts?.map((p) => p.text).join('') || '';
-  return answer ? { ok: true, answer } : { ok: false, status: 502 };
+  return answer ? { ok: true, answer, model: 'gemini' } : { ok: false, status: 502 };
 }
 
 export async function handleAiChat(req, env) {
@@ -208,7 +215,7 @@ export async function handleAiChat(req, env) {
     let result = await callGroq(env, systemPrompt, q, history);
     if (!result.ok) result = await callGemini(env, systemPrompt, q, history);
     if (!result.ok) return bad('Ο βοηθός είναι προσωρινά απασχολημένος.', 502);
-    return Response.json({ answer: stripUrls(normaliseFormat(result.answer)), sources }, { headers: { 'Cache-Control': 'no-store' } });
+    return Response.json({ answer: stripUrls(normaliseFormat(result.answer)), sources }, { headers: { 'Cache-Control': 'no-store', 'X-AI-Model': result.model } });
   } catch (err) {
     console.error('AI chat fatal:', err);
     return bad('Σφάλμα δικτύου. Δοκίμασε ξανά.', 500);
