@@ -9,7 +9,7 @@ export const metadata = {
 
 export default function ContactPage() {
   return (
-    <main style={{ maxWidth: 680, margin: '0 auto', padding: '40px 20px' }}>
+    <main id="main" style={{ maxWidth: 680, margin: '0 auto', padding: '40px 20px' }}>
       <nav style={{ fontSize: 14, marginBottom: 20 }}>
         <Link href="/" style={{ color: 'var(--blue)', textDecoration: 'none' }}>← Αρχική</Link>
       </nav>

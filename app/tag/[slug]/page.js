@@ -1,7 +1,7 @@
 // app/tag/[slug]/page.js — tag pages: portify.gr book links FIRST, external ΨΜΑ links AFTER.
 import Link from 'next/link';
 import Image from 'next/image';
-import { coverSrc } from '@/src/lib/cover';
+import { coverSrc, smallCoverSrc } from '@/src/lib/cover';
 import { notFound } from 'next/navigation';
 import GuideTopBar from '@/src/components/GuideTopBar';
 import tags from '@/src/data/tags.json';
@@ -56,7 +56,7 @@ export default async function TagPage({ params }) {
   return (
     <>
       <GuideTopBar />
-      <main style={{ maxWidth: 900, margin: '0 auto', padding: '32px 20px 80px' }}>
+      <main id="main" style={{ maxWidth: 900, margin: '0 auto', padding: '32px 20px 80px' }}>
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(itemListJsonLd) }} />
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd) }} />
 
@@ -84,7 +84,7 @@ export default async function TagPage({ params }) {
                   <Link href={`/book/${bookSlug(b)}`} data-testid={`tag-book-link-${bookSlug(b)}`}
                     style={{ display: 'flex', gap: 12, alignItems: 'center', padding: 12, borderRadius: 12, border: '1px solid var(--border, #e5e7eb)', textDecoration: 'none', background: 'var(--card, #fff)' }}>
                     {coverSrc(b) ? (
-                      <Image src={coverSrc(b)} alt={b.title} width={44} height={60} style={{ width: 44, height: 60, objectFit: 'cover', borderRadius: 6, flexShrink: 0 }} />
+                      <Image src={smallCoverSrc(b)} alt={b.title} width={44} height={60} style={{ width: 44, height: 60, objectFit: 'cover', borderRadius: 6, flexShrink: 0 }} />
                     ) : null}
                     <span style={{ minWidth: 0 }}>
                       <span style={{ display: 'block', fontSize: 14, fontWeight: 600, color: 'var(--text-1)', lineHeight: 1.3 }}>{b.title}</span>
@@ -109,7 +109,7 @@ export default async function TagPage({ params }) {
                 <li key={i}>
                   <a href={p.u} target="_blank" rel="noopener noreferrer" data-testid={`tag-psma-link-${i}`}
                     style={{ display: 'block', padding: '10px 12px', borderRadius: 10, border: '1px solid var(--border, #e5e7eb)', textDecoration: 'none', background: 'var(--card, #fff)' }}>
-                    <span style={{ display: 'block', fontSize: 13.5, color: '#1a4fa8', fontWeight: 500, lineHeight: 1.4 }}>{p.t}</span>
+                    <span style={{ display: 'block', fontSize: 13.5, color: 'var(--blue)', fontWeight: 500, lineHeight: 1.4 }}>{p.t}</span>
                     {p.bt ? <span style={{ display: 'block', fontSize: 12, color: 'var(--text-3)', marginTop: 3 }}>{p.bt}{p.p ? ` · σελ. ${p.p}` : ''}</span> : null}
                   </a>
                 </li>

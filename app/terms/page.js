@@ -11,7 +11,7 @@ const UPDATED = '27 Ιουνίου 2026';
 
 export default function TermsPage() {
   return (
-    <main style={{ maxWidth: 760, margin: '0 auto', padding: '40px 20px' }}>
+    <main id="main" style={{ maxWidth: 760, margin: '0 auto', padding: '40px 20px' }}>
       <nav style={{ fontSize: 14, marginBottom: 20 }}>
         <Link href="/" style={{ color: 'var(--blue)', textDecoration: 'none' }}>← Αρχική</Link>
       </nav>

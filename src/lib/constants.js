@@ -1,6 +1,6 @@
 export const LEVELS = {
-  dimotiko: { label: 'Δημοτικό',  slug: 'dimotiko', grades: [1,2,3,4,5,6],   color: '#166534', bg: '#dcfce7', accent: '#16a34a' },
-  gymnasio: { label: 'Γυμνάσιο', slug: 'gymnasio', grades: [7,8,9],          color: '#92400e', bg: '#fef3c7', accent: '#d97706' },
+  dimotiko: { label: 'Δημοτικό',  slug: 'dimotiko', grades: [1,2,3,4,5,6],   color: '#166534', bg: '#dcfce7', accent: 'var(--green)' },
+  gymnasio: { label: 'Γυμνάσιο', slug: 'gymnasio', grades: [7,8,9],          color: '#92400e', bg: '#fef3c7', accent: 'var(--amber)' },
   lykeio:   { label: 'Λύκειο',   slug: 'lykeio',   grades: [10,11,12],        color: '#5b21b6', bg: '#ede9fe', accent: '#7c3aed' },
 };
 

@@ -46,7 +46,7 @@ export default function AboutPage() {
   };
 
   return (
-    <main style={{ maxWidth: 760, margin: '0 auto', padding: '40px 20px' }}>
+    <main id="main" style={{ maxWidth: 760, margin: '0 auto', padding: '40px 20px' }}>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd) }} />
       <nav style={{ fontSize: 14, marginBottom: 20 }}>
         <Link href="/" style={{ color: 'var(--blue)', textDecoration: 'none' }}>← Αρχική</Link>

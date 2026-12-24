@@ -14,7 +14,7 @@ export default function ListPage() {
   return (
     <>
       <GuideTopBar />
-      <main style={{ maxWidth: 1100, margin: '0 auto', padding: '32px 20px 80px' }}>
+      <main id="main" style={{ maxWidth: 1100, margin: '0 auto', padding: '32px 20px 80px' }}>
         <Suspense fallback={null}><SharedList /></Suspense>
       </main>
     </>

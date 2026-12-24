@@ -74,7 +74,7 @@ export default function BookViewerClient({ book, psma = [], tags = [], relatedBo
   }
 
   return (
-    <main style={{ maxWidth: 1400, margin: '0 auto', padding: '20px 16px' }}>
+    <main id="main" style={{ maxWidth: 1400, margin: '0 auto', padding: '20px 16px' }}>
       <nav aria-label="breadcrumb" style={{ fontSize: 14, color: 'var(--text-2)', marginBottom: 14, display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
         <Link href="/" style={{ color: 'var(--blue)', textDecoration: 'none', fontWeight: 500 }}>← Αρχική</Link>
         <span aria-hidden="true" style={{ color: 'var(--text-3)' }}>·</span>

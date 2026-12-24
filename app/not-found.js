@@ -26,7 +26,7 @@ function pickFeatured() {
 export default function NotFound() {
   const featured = pickFeatured();
   return (
-    <main style={{ maxWidth: 720, margin: '0 auto', padding: '60px 20px', textAlign: 'center' }}>
+    <main id="main" style={{ maxWidth: 720, margin: '0 auto', padding: '60px 20px', textAlign: 'center' }}>
       <div style={{ fontSize: 80, lineHeight: 1, marginBottom: 16 }} aria-hidden="true">📕</div>
       <h1 style={{ fontSize: 36, fontWeight: 700, color: 'var(--text)', marginBottom: 12 }}>404 — Δεν το βρήκαμε</h1>
       <p style={{ fontSize: 17, color: 'var(--text-2)', marginBottom: 32, lineHeight: 1.5 }}>

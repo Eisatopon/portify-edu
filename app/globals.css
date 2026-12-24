@@ -8,7 +8,16 @@
   --navy:       #0f172a;
   --text:       #0f172a;
   --text-2:     #475569;
-  --text-3:     #94a3b8;
+  --text-3:     #5d6b81;
+  --green:      #15803d;
+  --amber:      #b45309;
+  --violet:     #7c3aed;
+  --green-deep:  #166534;
+  --amber-deep:  #92400e;
+  --violet-deep: #5b21b6;
+  /* Used by the level, subject, topic and guide pages; follow the theme. */
+  --text-1:     var(--text);
+  --card:       var(--white);
   --border:     #e2e8f0;
   --bg:         #f8fafc;
   --white:      #ffffff;
@@ -644,7 +653,13 @@ html[data-theme="dark"] {
   --white:      #131a2b;
   --text:       #e2e8f0;
   --text-2:     #94a3b8;
-  --text-3:     #64748b;
+  --text-3:     #8291a8;
+  --green:      #16a34a;
+  --amber:      #d97706;
+  --violet:     #8b5cf6;
+  --green-deep:  #4ade80;
+  --amber-deep:  #fbbf24;
+  --violet-deep: #c4b5fd;
   --border:     #243049;
   --blue:       #6ea8ff;
   --blue-dark:  #1e3a6e;
@@ -820,3 +835,9 @@ html[data-theme="dark"] .type-badge {
   backdrop-filter: blur(4px);
 }
 
+
+/* Skip link: hidden until a keyboard user tabs to it. */
+.skip-link { position: absolute; left: -9999px; top: 8px; z-index: 2000; padding: 10px 16px; border-radius: 8px; background: var(--white); color: var(--blue); font-weight: 600; box-shadow: 0 2px 12px rgba(0,0,0,0.25); }
+.skip-link:focus { left: 8px; }
+.footer p a { text-decoration: underline; }
+html[data-theme="dark"] .search-btn { background: #2563eb; }
