@@ -5,6 +5,8 @@ import tags from '@/src/data/tags.json';
 
 const BASE = 'https://www.portify.gr';
 
+export const dynamic = 'force-static';
+
 export default function sitemap() {
   const now = new Date();
   const staticRoutes = [

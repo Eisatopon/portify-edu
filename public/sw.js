@@ -2,7 +2,7 @@
 // Strategy:
 //   - HTML: network-first (always fresh, falls back to cache offline)
 //   - JS/CSS/images: stale-while-revalidate (instant load, updates in background)
-//   - API/PDFs: bypassed (handled by Vercel Edge cache)
+//   - API/PDFs: bypassed (never cached here)
 
 const VERSION = 'v4';
 const CACHE_NAME = `portify-${VERSION}`;
