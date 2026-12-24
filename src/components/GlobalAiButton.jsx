@@ -1,6 +1,7 @@
 'use client';
 import { useState, useEffect } from 'react';
 import { usePathname } from 'next/navigation';
+import Icon from './Icon';
 import AiChatPanel from './AiChatPanel';
 
 // Καθολικός AI βοηθός: πλωτό κουμπί σε όλες τις σελίδες (εκτός των σελίδων βιβλίου,
@@ -27,6 +28,7 @@ export default function GlobalAiButton() {
           data-testid="global-ai-btn"
           aria-label="Άνοιγμα AI βοηθού — ρώτησε για οποιοδήποτε βιβλίο"
           className="global-ai-fab"
+          title="Ρώτησε τον AI"
           style={{
             display: 'inline-flex', alignItems: 'center', gap: 8,
             padding: '12px 18px', borderRadius: 999, border: 'none', cursor: 'pointer',
@@ -35,8 +37,8 @@ export default function GlobalAiButton() {
             boxShadow: '0 8px 26px rgba(26,79,168,0.45)',
           }}
         >
-          <span aria-hidden="true" style={{ fontSize: 18 }}>🤖</span>
-          <span>Ρώτησε τον AI</span>
+          <Icon name="chat" size={22} />
+          <span className="global-ai-label">Ρώτησε τον AI</span>
         </button>
       )}
       {open && <AiChatPanel onClose={() => setOpen(false)} />}

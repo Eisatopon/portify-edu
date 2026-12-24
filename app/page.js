@@ -11,7 +11,8 @@ import { useBookFilters } from '@/src/hooks/useBookFilters';
 import { getSupabase } from '@/src/lib/supabase';
 import { LEVEL_BADGE } from '@/src/lib/constants';
 import InstallPWA from '@/src/components/InstallPWA';
-import ThemeToggle from '@/src/components/ThemeToggle';
+import Icon from '@/src/components/Icon';
+import SiteHeader from '@/src/components/SiteHeader';
 import MobileNav from '@/src/components/MobileNav';
 import RecentlyViewed from '@/src/components/RecentlyViewed';
 import TrendingBooks from '@/src/components/TrendingBooks';
@@ -20,9 +21,9 @@ import { bookKey } from '@/src/lib/bookKey';
 import ShareListButton from '@/src/components/ShareListButton';
 
 const LEVELS = [
-  { key: 'dimotiko', label: 'Δημοτικό', icon: '🏫', grades: 'Α΄ – ΣΤ΄', color: 'var(--green-deep)', btnColor: 'var(--green)', desc: 'Γλώσσα, Μαθηματικά, Ιστορία και άλλα για τις 6 τάξεις' },
-  { key: 'gymnasio', label: 'Γυμνάσιο', icon: '🏛', grades: 'Α΄ – Γ΄',  color: 'var(--amber-deep)', btnColor: 'var(--amber)', desc: 'Φυσική, Χημεία, Αρχαία και άλλα για τις 3 τάξεις' },
-  { key: 'lykeio',   label: 'Λύκειο',   icon: '🎓', grades: 'Α΄',  color: 'var(--violet-deep)', btnColor: 'var(--violet)', desc: 'Άλγεβρα, Βιολογία, Χημεία και άλλα για την Α΄ Λυκείου' },
+  { key: 'dimotiko', label: 'Δημοτικό', icon: 'dimotiko', grades: 'Α΄ – ΣΤ΄', color: 'var(--green-deep)', btnColor: 'var(--green)', desc: 'Γλώσσα, Μαθηματικά, Ιστορία και άλλα για τις 6 τάξεις' },
+  { key: 'gymnasio', label: 'Γυμνάσιο', icon: 'gymnasio', grades: 'Α΄ – Γ΄',  color: 'var(--amber-deep)', btnColor: 'var(--amber)', desc: 'Φυσική, Χημεία, Αρχαία και άλλα για τις 3 τάξεις' },
+  { key: 'lykeio',   label: 'Λύκειο',   icon: 'lykeio', grades: 'Α΄',  color: 'var(--violet-deep)', btnColor: 'var(--violet)', desc: 'Άλγεβρα, Βιολογία, Χημεία και άλλα για την Α΄ Λυκείου' },
 ];
 
 function useCounter(target, duration = 1500) {
@@ -81,7 +82,7 @@ function SkeletonGrid() {
   );
 }
 
-function QueryParamSync({ setLevel, setShowFavs, setSheetOpen }) {
+function QueryParamSync({ setLevel, setShowFavs, setSheetOpen, onQuery }) {
   const searchParams = useSearchParams();
   useEffect(() => {
     const lvl = searchParams.get('level');
@@ -89,6 +90,8 @@ function QueryParamSync({ setLevel, setShowFavs, setSheetOpen }) {
       setLevel(lvl);
       setShowFavs(false);
     }
+    const q = searchParams.get('q')?.trim();
+    if (q) onQuery(q);
     if (searchParams.get('favs') === '1') setShowFavs(true);
     if (searchParams.get('openFilters') === '1') {
       if (!lvl) setLevel('dimotiko');
@@ -104,6 +107,7 @@ function HomePageInner() {
   const [loading, setLoading] = useState(false);
   const [dropdownOpen, setDropdownOpen] = useState(false);
   const [showFavs, setShowFavs] = useState(false);
+  const [searched, setSearched] = useState(false);
   const [allBooks, setAllBooks] = useState([]);
   const [booksLoading, setBooksLoading] = useState(true);
   useEffect(() => {
@@ -139,8 +143,8 @@ function HomePageInner() {
   }, [level]);
 
   useEffect(() => {
-    setDropdownOpen(showLiveResults && liveResults.length > 0);
-  }, [showLiveResults, liveResults]);
+    setDropdownOpen(showLiveResults && liveResults.length > 0 && !searched);
+  }, [showLiveResults, liveResults, searched]);
 
   useEffect(() => {
     function handleClick(e) {
@@ -155,25 +159,38 @@ function HomePageInner() {
     if (inputValue.trim()) {
       setDropdownOpen(false);
       setLoading(true);
+      setSearched(true);
       setTimeout(() => { submitSearch(inputValue.trim()); setLoading(false); }, 300);
     }
+  }
+
+  // A search that comes from the top bar of another page (/?q=…).
+  function openQuery(q) {
+    setSearched(true);
+    setInputValue(q);
+    submitSearch(q);
   }
 
   function handleLevelClick(key) {
     setShowFavs(false);
     setLevel(key);
+    window.scrollTo(0, 0);
   }
 
   function handleLiveResultClick(book) {
     setDropdownOpen(false);
     setInputValue(book.subject);
     submitSearch(book.subject);
+    setSearched(true);
   }
 
   const favBooks = allBooks.filter(b => favs.includes(bookKey(b)));
   const currentLevel = LEVELS.find(l => l.key === level);
   const activeFiltersCount = (grade ? 1 : 0) + (subject ? 1 : 0);
   const showBooks = !!(level || query || showFavs);
+  // Once a choice is made the hero shrinks to its search box. While someone is
+  // still typing it stays, so the box does not move under their fingers.
+  const compact = !!(level || showFavs || (query && searched));
   const displayBooks = showFavs ? favBooks : filtered;
 
   // Popularity sort — fetch aggregate ratings once, sort by (count, avg)
@@ -222,46 +239,21 @@ function HomePageInner() {
   return (
     <>
       <Suspense fallback={null}>
-        <QueryParamSync setLevel={setLevel} setShowFavs={setShowFavs} setSheetOpen={setSheetOpen} />
+        <QueryParamSync setLevel={setLevel} setShowFavs={setShowFavs} setSheetOpen={setSheetOpen} onQuery={openQuery} />
       </Suspense>
-      <header className="header">
-        <div className="header-inner">
-          {/* Plain link on purpose: a full reload returns the home page to its starting state. */}
-          {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
-          <a href="/" className="logo">
-            <svg width="34" height="34" viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg" style={{ flexShrink: 0 }}>
-              <rect width="32" height="32" rx="6" fill="#1a4fa8"/>
-              <rect x="8" y="6" width="16" height="20" rx="2" fill="white"/>
-              <rect x="8" y="6" width="8" height="20" rx="2" fill="#93c5fd"/>
-              <line x1="16" y1="6" x2="16" y2="26" stroke="#1a4fa8" strokeWidth="1.5"/>
-            </svg>
-            <div>
-              <div className="logo-name">Portify <span>Βιβλία</span></div>
-              <div className="logo-sub">Ψηφιακά Μαθησιακά Αντικείμενα</div>
-            </div>
-          </a>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-            <ThemeToggle />
-          <button onClick={() => { setShowFavs(true); clearAll(); }}
-            style={{ display: 'flex', alignItems: 'center', gap: 6, background: favs.length > 0 ? '#fff7ed' : 'none', border: favs.length > 0 ? '1px solid #fed7aa' : '1px solid var(--border)', borderRadius: 8, padding: '6px 14px', cursor: 'pointer', fontSize: 13, fontWeight: 500, color: favs.length > 0 ? '#c2410c' : 'var(--text-2)', fontFamily: 'inherit' }}>
-            {favs.length > 0 ? '❤️' : '🤍'} Αγαπημένα {favs.length > 0 && <span style={{ background: '#c2410c', color: '#fff', borderRadius: 20, padding: '0 6px', fontSize: 11 }}>{favs.length}</span>}
-          </button>
-          </div>
-        </div>
-      </header>
+      <SiteHeader home onFavs={() => { clearAll(); setShowFavs(true); window.scrollTo(0, 0); }} favCount={favs.length} />
 
       <main id="main">
-      <section className="hero">
+      <section className={`hero${compact ? ' compact' : ''}`}>
         <div className="hero-inner">
-          <div className="hero-pill">ΔΗΜΟΤΙΚΟ · ΓΥΜΝΑΣΙΟ · ΛΥΚΕΙΟ</div>
           <h1>Όλα τα σχολικά βιβλία<br /><em>σε ένα μέρος</em></h1>
           <p className="hero-sub">Όλο το <strong>πολλαπλό βιβλίο</strong> και χιλιάδες <strong>Ψηφιακά Μαθησιακά Αντικείμενα (ΨΜΑ)</strong> — βίντεο, ασκήσεις &amp; διαδραστικό υλικό, όλα σε ένα μέρος</p>
 
           <div ref={searchRef} style={{ position: 'relative', maxWidth: 540, margin: '0 auto' }}>
             <form className="search-wrap" onSubmit={handleSearch} style={{ position: 'relative', maxWidth: '100%', margin: 0 }}>
-              <span className="search-icon">🔍</span>
-              <input type="text" value={inputValue} onChange={e => setInputValue(e.target.value)}
-                onFocus={() => liveResults.length > 0 && setDropdownOpen(true)}
+              <span className="search-icon"><Icon name="search" /></span>
+              <input type="text" value={inputValue} onChange={e => { setInputValue(e.target.value); if (!level && !showFavs) setSearched(false); }}
+                onFocus={() => !searched && liveResults.length > 0 && setDropdownOpen(true)}
                 placeholder="π.χ. Μαθηματικά Γ΄ Γυμνασίου, Φυσική, Ιστορία..." />
               <button type="button" className={`search-clear${inputValue ? ' visible' : ''}`} onClick={() => { clearSearch(); setDropdownOpen(false); }}>✕</button>
               <button type="submit" className="search-btn">Αναζήτηση</button>
@@ -280,7 +272,7 @@ function HomePageInner() {
                       {coverSrc(book) ? (
                         <Image src={smallCoverSrc(book)} alt="" width={36} height={48} style={{ width: 36, height: 48, objectFit: 'cover', borderRadius: 4, flexShrink: 0 }} />
                       ) : (
-                        <div style={{ width: 36, height: 48, background: '#f1f5f9', borderRadius: 4, flexShrink: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 18 }}>📖</div>
+                        <div style={{ width: 36, height: 48, background: '#f1f5f9', borderRadius: 4, flexShrink: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#475569' }}><Icon name="book" /></div>
                       )}
                       <div style={{ flex: 1, minWidth: 0 }}>
                         <div style={{ fontSize: 13, fontWeight: 600, color: '#0f172a', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{book.title}</div>
@@ -298,15 +290,15 @@ function HomePageInner() {
             )}
           </div>
 
-          <div style={{ marginTop: 16, display: 'flex', justifyContent: 'center' }}>
+          <div className="hero-ai">
             <button
               type="button"
               data-testid="hero-ai-cta"
               onClick={() => window.dispatchEvent(new Event('portify:open-ai'))}
               style={{ display: 'inline-flex', alignItems: 'center', gap: 8, padding: '11px 20px', borderRadius: 999, border: '1.5px solid rgba(255,255,255,0.55)', background: 'rgba(255,255,255,0.14)', color: '#fff', fontSize: 14.5, fontWeight: 700, cursor: 'pointer', fontFamily: 'inherit', backdropFilter: 'blur(4px)' }}
             >
-              <span aria-hidden="true" style={{ fontSize: 18 }}>🤖</span>
-              Ρώτησε τον AI βοηθό για οποιοδήποτε βιβλίο
+              <Icon name="chat" />
+              <span>Ρώτησε τον AI βοηθό<span className="hero-ai-more"> για οποιοδήποτε βιβλίο</span></span>
             </button>
           </div>
 
@@ -319,22 +311,18 @@ function HomePageInner() {
 
       {/* LANDING */}
       {!showBooks && (
-        <div style={{ maxWidth: 960, margin: '0 auto', padding: '48px 20px' }}>
-          <p style={{ textAlign: 'center', fontSize: 16, color: 'var(--color-text-secondary)', marginBottom: 36 }}>
-            Επέλεξε βαθμίδα για να δεις τα βιβλία
-          </p>
-          <div className="level-cards-grid" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: 20 }}>
+        <div className="landing">
+          <h2>Διάλεξε βαθμίδα</h2>
+          <div className="level-cards-grid">
             {LEVELS.map(l => (
-              <button key={l.key} onClick={() => handleLevelClick(l.key)}
-                style={{ background: 'var(--white)', border: '0.5px solid var(--border)', borderTop: `3px solid ${l.btnColor}`, borderRadius: 16, padding: '28px 24px', cursor: 'pointer', textAlign: 'left', fontFamily: 'inherit', transition: 'transform 0.2s, box-shadow 0.2s' }}
-                onMouseEnter={e => { e.currentTarget.style.transform = 'translateY(-4px)'; e.currentTarget.style.boxShadow = `0 12px 32px color-mix(in srgb, ${l.btnColor} 20%, transparent)`; }}
-                onMouseLeave={e => { e.currentTarget.style.transform = 'none'; e.currentTarget.style.boxShadow = 'none'; }}
-              >
-                <div style={{ fontSize: 36, marginBottom: 12 }}>{l.icon}</div>
-                <div style={{ fontSize: 22, fontWeight: 600, color: l.color, marginBottom: 4 }}>{l.label}</div>
-                <div style={{ fontSize: 12, color: l.btnColor, fontWeight: 600, marginBottom: 10 }}>{l.grades} · {byLevel[l.key]} βιβλία</div>
-                <p style={{ fontSize: 13, color: 'var(--text-2)', marginBottom: 18, lineHeight: 1.5 }}>{l.desc}</p>
-                <span style={{ background: l.btnColor, color: '#fff', borderRadius: 8, padding: '7px 16px', fontSize: 13, fontWeight: 600 }}>Δες τα βιβλία →</span>
+              <button key={l.key} onClick={() => handleLevelClick(l.key)} className="level-card" style={{ '--accent': l.btnColor, '--accent-text': l.color }}>
+                <span className="level-card-icon"><Icon name={l.icon} size={30} /></span>
+                <span className="level-card-text">
+                  <span className="level-card-name">{l.label}</span>
+                  <span className="level-card-meta">{l.grades} · {byLevel[l.key] || '…'} βιβλία</span>
+                  <span className="level-card-desc">{l.desc}</span>
+                </span>
+                <span className="level-card-go"><Icon name="right" size={22} /></span>
               </button>
             ))}
           </div>
@@ -362,11 +350,11 @@ function HomePageInner() {
               </button>
               {LEVELS.map(l => (
                 <button key={l.key} onClick={() => handleLevelClick(l.key)} className={`ltab${level === l.key && !showFavs ? ' active' : ''}`}>
-                  {l.icon} {l.label} <span className="cnt">{byLevel[l.key]}</span>
+                  <Icon name={l.icon} size={18} /> {l.label} <span className="cnt">{byLevel[l.key]}</span>
                 </button>
               ))}
-              <button onClick={() => { setShowFavs(true); clearAll(); }} className={`ltab${showFavs ? ' active' : ''}`} style={{ color: showFavs ? '#c2410c' : undefined }}>
-                ❤️ Αγαπημένα <span className="cnt">{favs.length}</span>
+              <button onClick={() => { clearAll(); setShowFavs(true); }} className={`ltab${showFavs ? ' active' : ''}`} style={{ color: showFavs ? '#c2410c' : undefined }}>
+                <Icon name="heart" size={18} /> Αγαπημένα <span className="cnt">{favs.length}</span>
               </button>
             </div>
           </div>
@@ -381,6 +369,13 @@ function HomePageInner() {
                   {subject && <span className="chip">{subject}<button onClick={() => toggleSubject(subject)}>×</button></span>}
                   {query && <span className="chip">«{query}»<button onClick={clearSearch}>×</button></span>}
                   <button className="clear-all-btn" onClick={clearAll}>Καθαρισμός</button>
+                </div>
+              )}
+              {!showFavs && level && grades.length > 1 && (
+                <div className="grade-chips">
+                  {grades.map(g => (
+                    <button key={g.grade} type="button" aria-pressed={grade === g.grade} onClick={() => toggleGrade(g.grade)}>{g.label}</button>
+                  ))}
                 </div>
               )}
               <p className="results-info">
@@ -406,7 +401,7 @@ function HomePageInner() {
                     style={{ padding: '7px 10px', borderRadius: 8, border: '1px solid var(--border)', background: 'var(--white)', color: 'var(--text)', fontSize: 13, fontWeight: 600, cursor: 'pointer' }}
                   >
                     <option value="default">Προεπιλογή</option>
-                    <option value="popular">⭐ Δημοφιλή (καλύτερη βαθμολογία)</option>
+                    <option value="popular">Δημοφιλή (καλύτερη βαθμολογία)</option>
                   </select>
                 </div>
               )}
@@ -414,9 +409,9 @@ function HomePageInner() {
                 <div className="books-grid">
                   {displayBooks.length === 0 ? (
                     <div className="empty-state">
-                      <div className="empty-icon">{showFavs ? '🤍' : '📚'}</div>
+                      <div className="empty-icon"><Icon name={showFavs ? 'heart' : 'book'} size={52} /></div>
                       <h3>{showFavs ? 'Δεν έχεις αγαπημένα ακόμα' : (query ? 'Δεν βρέθηκαν βιβλία με αυτόν τον τίτλο' : 'Δεν βρέθηκαν βιβλία')}</h3>
-                      <p>{showFavs ? 'Πάτα ❤️ σε ένα βιβλίο για να το αποθηκεύσεις' : (query ? 'Κανένας τίτλος βιβλίου δεν ταιριάζει. Δες παραπάνω αν βρέθηκε κάτι στο ψηφιακό υλικό, ή δοκίμασε άλλη λέξη.' : 'Δοκίμασε διαφορετικά φίλτρα')}</p>
+                      <p>{showFavs ? 'Πάτα την καρδιά σε ένα βιβλίο για να το αποθηκεύσεις' : (query ? 'Κανένας τίτλος βιβλίου δεν ταιριάζει. Δες παραπάνω αν βρέθηκε κάτι στο ψηφιακό υλικό, ή δοκίμασε άλλη λέξη.' : 'Δοκίμασε διαφορετικά φίλτρα')}</p>
                       <button className="btn-reset" onClick={() => { clearAll(); setShowFavs(false); }}>Επιστροφή</button>
                     </div>
                   ) : (
@@ -441,7 +436,7 @@ function HomePageInner() {
           </div>
 
           <button className="mobile-filter-btn" onClick={() => setSheetOpen(true)}>
-            🎛 Φίλτρα {activeFiltersCount > 0 && <span style={{ background: 'rgba(255,255,255,0.3)', borderRadius: 20, padding: '1px 8px', fontSize: 12 }}>{activeFiltersCount}</span>}
+            <Icon name="filter" size={18} /> Φίλτρα {activeFiltersCount > 0 && <span style={{ background: 'rgba(255,255,255,0.3)', borderRadius: 20, padding: '1px 8px', fontSize: 12 }}>{activeFiltersCount}</span>}
           </button>
 
           <div className={`bottom-sheet-overlay${sheetOpen ? ' open' : ''}`} onClick={() => setSheetOpen(false)} />

@@ -1,5 +1,6 @@
 'use client';
 import { useEffect, useState } from 'react';
+import Icon from './Icon';
 
 export default function ThemeToggle() {
   const [mounted, setMounted] = useState(false);
@@ -28,8 +29,8 @@ export default function ThemeToggle() {
     <button onClick={toggle} className="theme-toggle"
       aria-label={theme === 'dark' ? 'Εναλλαγή σε φωτεινό θέμα' : 'Εναλλαγή σε σκούρο θέμα'}
       title={theme === 'dark' ? 'Φωτεινό θέμα' : 'Σκούρο θέμα'}>
-      <span className="icon sun" aria-hidden="true">☀️</span>
-      <span className="icon moon" aria-hidden="true">🌙</span>
+      <span className="icon sun" aria-hidden="true"><Icon name="sun" /></span>
+      <span className="icon moon" aria-hidden="true"><Icon name="moon" /></span>
     </button>
   );
 }

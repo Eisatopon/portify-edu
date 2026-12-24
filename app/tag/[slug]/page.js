@@ -1,9 +1,8 @@
 // app/tag/[slug]/page.js — tag pages: portify.gr book links FIRST, external ΨΜΑ links AFTER.
 import Link from 'next/link';
-import Image from 'next/image';
-import { coverSrc, smallCoverSrc } from '@/src/lib/cover';
+import BookRow from '@/src/components/BookRow';
 import { notFound } from 'next/navigation';
-import GuideTopBar from '@/src/components/GuideTopBar';
+import SiteHeader from '@/src/components/SiteHeader';
 import tags from '@/src/data/tags.json';
 import allBooks from '@/src/data/books.json';
 import { bookSlug } from '@/src/lib/slug';
@@ -55,7 +54,7 @@ export default async function TagPage({ params }) {
 
   return (
     <>
-      <GuideTopBar />
+      <SiteHeader />
       <main id="main" style={{ maxWidth: 900, margin: '0 auto', padding: '32px 20px 80px' }}>
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(itemListJsonLd) }} />
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd) }} />
@@ -76,22 +75,12 @@ export default async function TagPage({ params }) {
         {books.length > 0 && (
           <section style={{ marginBottom: 40 }} data-testid="tag-books-section">
             <h2 style={{ fontSize: 20, margin: '0 0 14px', color: 'var(--text-1)', borderLeft: `3px solid ${ACCENT}`, paddingLeft: 10 }}>
-              📚 Βιβλία στο Portify
+              Βιβλία στο Portify
             </h2>
             <ul style={{ listStyle: 'none', padding: 0, margin: 0, display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(260px, 1fr))', gap: 12 }}>
               {books.map((b) => (
                 <li key={bookKey(b)}>
-                  <Link href={`/book/${bookSlug(b)}`} data-testid={`tag-book-link-${bookSlug(b)}`}
-                    style={{ display: 'flex', gap: 12, alignItems: 'center', padding: 12, borderRadius: 12, border: '1px solid var(--border, #e5e7eb)', textDecoration: 'none', background: 'var(--card, #fff)' }}>
-                    {coverSrc(b) ? (
-                      <Image src={smallCoverSrc(b)} alt={b.title} width={44} height={60} style={{ width: 44, height: 60, objectFit: 'cover', borderRadius: 6, flexShrink: 0 }} />
-                    ) : null}
-                    <span style={{ minWidth: 0 }}>
-                      <span style={{ display: 'block', fontSize: 14, fontWeight: 600, color: 'var(--text-1)', lineHeight: 1.3 }}>{b.title}</span>
-                      {b.type ? <span style={{ display: 'block', fontSize: 12, fontWeight: 600, color: 'var(--text-2)', marginTop: 2 }}>{b.type}</span> : null}
-                      <span style={{ display: 'block', fontSize: 12, color: 'var(--text-3)', marginTop: 3 }}>{b.subject}</span>
-                    </span>
-                  </Link>
+                  <BookRow book={b} title={b.title} detail={b.publisher} testId={`tag-book-link-${bookSlug(b)}`} />
                 </li>
               ))}
             </ul>
@@ -101,7 +90,7 @@ export default async function TagPage({ params }) {
         {psma.length > 0 && (
           <section data-testid="tag-psma-section">
             <h2 style={{ fontSize: 20, margin: '0 0 6px', color: 'var(--text-1)', borderLeft: `3px solid #e07a7a`, paddingLeft: 10 }}>
-              🎬 Ψηφιακά Μαθησιακά Αντικείμενα
+              Ψηφιακά Μαθησιακά Αντικείμενα
             </h2>
             <p style={{ fontSize: 13, color: 'var(--text-3)', margin: '0 0 14px', paddingLeft: 13 }}>Ανοίγουν στην επίσημη πηγή (ebooksdl.cti.gr)</p>
             <ul style={{ listStyle: 'none', padding: 0, margin: 0, display: 'grid', gap: 8 }}>

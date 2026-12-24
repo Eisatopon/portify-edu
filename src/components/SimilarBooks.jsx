@@ -56,7 +56,7 @@ export default function SimilarBooks({ currentBook, allBooks, max = 6 }) {
     <>
       {editions.length > 1 && (
         <section data-testid="editions" style={{ marginTop: 32, paddingTop: 24, borderTop: '1px solid var(--border)' }} aria-label="Σύγκριση εκδόσεων">
-          <h2 style={H2}>📚 Σύγκρινε τις εκδόσεις — {currentBook.subject}, {currentBook.gradeLabel}</h2>
+          <h2 style={H2}>Σύγκρινε τις εκδόσεις — {currentBook.subject}, {currentBook.gradeLabel}</h2>
           <p style={SUB}>{plural(editions.length, 'εκδότης', 'εκδότες')} έχουν βιβλίο για αυτό το μάθημα και την τάξη.</p>
           <div style={GRID}>
             {editions.map(e => {
@@ -85,7 +85,7 @@ export default function SimilarBooks({ currentBook, allBooks, max = 6 }) {
 
       {otherGrades.length > 0 && (
         <section data-testid="other-grades" style={{ marginTop: 32, paddingTop: 24, borderTop: '1px solid var(--border)' }} aria-label="Το ίδιο μάθημα σε άλλες τάξεις">
-          <h2 style={{ ...H2, marginBottom: 14 }}>🎓 {currentBook.subject} σε άλλες τάξεις</h2>
+          <h2 style={{ ...H2, marginBottom: 14 }}>{currentBook.subject} σε άλλες τάξεις</h2>
           <div style={GRID}>
             {otherGrades.map(book => (
               <Link key={bookKey(book)} href={`/book/${bookSlug(book)}`} style={{ textDecoration: 'none', color: 'inherit', display: 'block' }}>

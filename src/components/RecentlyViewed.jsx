@@ -23,7 +23,7 @@ export default function RecentlyViewed({ allBooks }) {
   return (
     <section style={{ maxWidth: 1100, margin: '32px auto 0', padding: '0 20px' }} aria-label="Πρόσφατα είδες">
       <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', marginBottom: 14 }}>
-        <h2 style={{ fontSize: 18, fontWeight: 700, color: 'var(--text)' }}>📖 Πρόσφατα είδες</h2>
+        <h2 style={{ fontSize: 18, fontWeight: 700, color: 'var(--text)' }}>Πρόσφατα είδες</h2>
         <button onClick={() => { try { localStorage.removeItem('portify_recent_v1'); setRecent([]); } catch {} }}
           style={{ background: 'none', border: 'none', color: 'var(--text-3)', fontSize: 12, cursor: 'pointer', textDecoration: 'underline', fontFamily: 'inherit' }}>
           Καθαρισμός

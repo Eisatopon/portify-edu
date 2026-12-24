@@ -1,6 +1,7 @@
 'use client';
 import { useState } from 'react';
 import Image from 'next/image';
+import Icon from './Icon';
 import { coverSrc } from '@/src/lib/cover';
 import Link from 'next/link';
 import { SUBJECT_ICONS, LEVEL_BADGE } from '@/src/lib/constants';
@@ -45,7 +46,7 @@ export default function BookCard({ book, isFav, onToggleFav }) {
         style={{ position: 'absolute', top: 8, right: 8, background: 'rgba(255,255,255,0.92)', border: 'none', borderRadius: '50%', width: 30, height: 30, display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', fontSize: 17, boxShadow: '0 2px 8px rgba(0,0,0,0.18)', transition: 'transform 0.15s', zIndex: 2 }}
         onMouseEnter={e => e.currentTarget.style.transform = 'scale(1.2)'}
         onMouseLeave={e => e.currentTarget.style.transform = 'scale(1)'}>
-        <span aria-hidden="true">{isFav ? '❤️' : '🤍'}</span>
+        <Icon name="heart" size={17} fill={isFav ? 'currentColor' : 'none'} style={{ color: isFav ? '#dc2626' : '#475569' }} />
       </button>
       <div className="book-info">
         <Link href={`/book/${slug}`} style={{ textDecoration: 'none', color: 'inherit' }}>
@@ -75,7 +76,7 @@ export default function BookCard({ book, isFav, onToggleFav }) {
             onClick={e => e.stopPropagation()}
             style={{ flexShrink: 0, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', minWidth: 44, padding: '0 12px', borderRadius: 8, border: '1px solid var(--border)', background: 'var(--white)', color: 'var(--blue)', fontSize: 16, fontWeight: 700, textDecoration: 'none', cursor: 'pointer' }}
           >
-            <span aria-hidden="true">⬇</span>
+            <Icon name="download" size={16} />
           </a>
         )}
       </div>

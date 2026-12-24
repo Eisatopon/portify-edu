@@ -4,6 +4,7 @@
 // interactive PDF. Receives `items` from the server (page.js) so the big
 // psma.json is never shipped to the client bundle.
 import { useState } from 'react';
+import Icon from './Icon';
 
 export default function SupplementaryMaterial({ items = [] }) {
   const [expanded, setExpanded] = useState(false);
@@ -22,7 +23,7 @@ export default function SupplementaryMaterial({ items = [] }) {
     >
       <div style={{ display: 'flex', alignItems: 'baseline', gap: 10, marginBottom: 4, flexWrap: 'wrap' }}>
         <h2 id="psma-heading" style={{ fontSize: 18, fontWeight: 700, color: 'var(--text)', margin: 0 }}>
-          📚 Ψηφιακό Συμπληρωματικό Υλικό
+          Ψηφιακό Συμπληρωματικό Υλικό
         </h2>
         <span data-testid="psma-count" style={{ background: 'var(--blue-light)', color: 'var(--blue)', fontSize: 12, fontWeight: 600, padding: '2px 10px', borderRadius: 20 }}>
           {items.length} αντικείμενα
@@ -49,7 +50,7 @@ export default function SupplementaryMaterial({ items = [] }) {
             onMouseEnter={(e) => { e.currentTarget.style.borderColor = 'var(--blue)'; e.currentTarget.style.boxShadow = '0 4px 14px rgba(26,79,168,0.10)'; }}
             onMouseLeave={(e) => { e.currentTarget.style.borderColor = 'var(--border)'; e.currentTarget.style.boxShadow = 'none'; }}
           >
-            <span aria-hidden="true" style={{ fontSize: 18, lineHeight: 1.3, flexShrink: 0 }}>🔗</span>
+            <Icon name="open" size={17} style={{ color: 'var(--blue)', marginTop: 1 }} />
             <span style={{ minWidth: 0 }}>
               <span style={{ display: 'block', fontSize: 13.5, fontWeight: 600, color: 'var(--text)', lineHeight: 1.3 }}>
                 {it.title || `Αντικείμενο ${it.id}`}

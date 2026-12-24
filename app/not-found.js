@@ -1,3 +1,5 @@
+import Icon from '@/src/components/Icon';
+import SiteHeader from '@/src/components/SiteHeader';
 // app/not-found.js — custom 404 for entire site
 import Link from 'next/link';
 import Image from 'next/image';
@@ -26,8 +28,10 @@ function pickFeatured() {
 export default function NotFound() {
   const featured = pickFeatured();
   return (
+    <>
+    <SiteHeader />
     <main id="main" style={{ maxWidth: 720, margin: '0 auto', padding: '60px 20px', textAlign: 'center' }}>
-      <div style={{ fontSize: 80, lineHeight: 1, marginBottom: 16 }} aria-hidden="true">📕</div>
+      <div style={{ color: 'var(--blue)', marginBottom: 16 }}><Icon name="book" size={72} /></div>
       <h1 style={{ fontSize: 36, fontWeight: 700, color: 'var(--text)', marginBottom: 12 }}>404 — Δεν το βρήκαμε</h1>
       <p style={{ fontSize: 17, color: 'var(--text-2)', marginBottom: 32, lineHeight: 1.5 }}>
         Η σελίδα που ψάχνεις δεν υπάρχει ή έχει μετακινηθεί. Δες μερικές προτάσεις:
@@ -35,7 +39,7 @@ export default function NotFound() {
 
       <div style={{ display: 'flex', gap: 12, justifyContent: 'center', flexWrap: 'wrap', marginBottom: 40 }}>
         <Link href="/" style={{ background: 'var(--blue)', color: '#fff', padding: '11px 24px', borderRadius: 10, textDecoration: 'none', fontWeight: 600, fontSize: 15 }}>
-          🏠 Αρχική
+          Αρχική
         </Link>
         <Link href="/dimotiko" style={{ background: 'var(--white)', color: 'var(--text)', border: '1px solid var(--border)', padding: '11px 20px', borderRadius: 10, textDecoration: 'none', fontWeight: 600, fontSize: 15 }}>
           Δημοτικό
@@ -76,5 +80,6 @@ export default function NotFound() {
         </div>
       )}
     </main>
+    </>
   );
 }

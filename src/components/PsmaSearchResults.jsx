@@ -30,7 +30,7 @@ export default function PsmaSearchResults({ query, books, level = null }) {
   return (
     <section data-testid="psma-search-results" aria-label="Αποτελέσματα στο ψηφιακό υλικό" style={{ margin: '0 0 26px' }}>
       <h2 style={{ fontSize: 16, fontWeight: 700, color: 'var(--text)', margin: '0 0 4px' }}>
-        🔎 Βρέθηκε στο ψηφιακό υλικό των βιβλίων
+        Βρέθηκε στο ψηφιακό υλικό των βιβλίων
       </h2>
       <p style={{ fontSize: 13, color: 'var(--text-2)', margin: '0 0 12px' }}>
         Ψηφιακά Μαθησιακά Αντικείμενα (βίντεο, ασκήσεις, διαδραστικά) που ταιριάζουν με «{query}».

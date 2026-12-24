@@ -34,7 +34,7 @@ export default function SharedListClient({ books }) {
       <div style={{ display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap', margin: '0 0 20px' }}>
         <button className="btn-reset" data-testid="list-save-all" onClick={saveAll} disabled={missing.length === 0}
           style={missing.length === 0 ? { opacity: 0.6, cursor: 'default' } : undefined}>
-          {missing.length === 0 ? '❤️ Είναι όλα στα αγαπημένα σου' : '❤️ Αποθήκευσε όλα στα αγαπημένα μου'}
+          {missing.length === 0 ? 'Είναι όλα στα αγαπημένα σου' : 'Αποθήκευσε όλα στα αγαπημένα μου'}
         </button>
         <span style={{ fontSize: 13, color: 'var(--text-3)' }}>Τα αγαπημένα μένουν σε αυτή τη συσκευή.</span>
       </div>

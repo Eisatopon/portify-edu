@@ -1,3 +1,4 @@
+import SiteHeader from '@/src/components/SiteHeader';
 // app/privacy/page.js
 import Link from 'next/link';
 
@@ -12,10 +13,9 @@ const UPDATED = '24 Δεκεμβρίου 2026';
 
 export default function PrivacyPage() {
   return (
+    <>
+    <SiteHeader />
     <main id="main" style={{ maxWidth: 760, margin: '0 auto', padding: '40px 20px' }}>
-      <nav style={{ fontSize: 14, marginBottom: 20 }}>
-        <Link href="/" style={{ color: 'var(--blue)', textDecoration: 'none' }}>← Αρχική</Link>
-      </nav>
       <h1 style={{ fontSize: 32, fontWeight: 700, marginBottom: 8, color: 'var(--text)' }}>Πολιτική Απορρήτου</h1>
       <p style={{ fontSize: 13, color: 'var(--text-3)', marginBottom: 28 }}>Τελευταία ενημέρωση: {UPDATED}</p>
 
@@ -71,5 +71,6 @@ export default function PrivacyPage() {
         Για οποιοδήποτε ερώτημα σχετικά με το απόρρητο: <a href="mailto:eisatoponai@gmail.com" style={{ color: 'var(--blue)' }}>eisatoponai@gmail.com</a>
       </p>
     </main>
+    </>
   );
 }

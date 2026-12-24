@@ -5,7 +5,10 @@ import AiChatPanel from '@/src/components/AiChatPanel';
 import SimilarBooks from '@/src/components/SimilarBooks';
 import PackageSiblings from '@/src/components/PackageSiblings';
 import SupplementaryMaterial from '@/src/components/SupplementaryMaterial';
-import BookReader from '@/src/components/BookReader';
+import Icon from '@/src/components/Icon';
+import SiteHeader from '@/src/components/SiteHeader';
+import { subjectSlug } from '@/src/lib/slug';
+import Image from 'next/image';
 import { getBitstreamId } from '@/src/lib/bitstream';
 import { previewSrc as bookPreviewSrc } from '@/src/lib/cover';
 import { recordVisit, getBookStats, timeAgoGreek } from '@/src/lib/readingHistory';
@@ -21,6 +24,7 @@ export default function BookViewerClient({ book, psma = [], tags = [], relatedBo
   const lc = LEVEL_BADGE[book.level];
   const bsid = getBitstreamId(book.pdfUrl);
   const previewSrc = bookPreviewSrc(book);
+  const [imgOk, setImgOk] = useState(Boolean(previewSrc));
 
   useEffect(() => {
     try {
@@ -68,73 +72,72 @@ export default function BookViewerClient({ book, psma = [], tags = [], relatedBo
     } else {
       try {
         await navigator.clipboard.writeText(url);
-        alert('Αντιγράφηκε ο σύνδεσμος! 📋');
+        alert('Αντιγράφηκε ο σύνδεσμος!');
       } catch {}
     }
   }
 
   return (
-    <main id="main" style={{ maxWidth: 1400, margin: '0 auto', padding: '20px 16px' }}>
-      <nav aria-label="breadcrumb" style={{ fontSize: 14, color: 'var(--text-2)', marginBottom: 14, display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
-        <Link href="/" style={{ color: 'var(--blue)', textDecoration: 'none', fontWeight: 500 }}>← Αρχική</Link>
-        <span aria-hidden="true" style={{ color: 'var(--text-3)' }}>·</span>
-        <Link href={`/?level=${book.level}`} style={{ color: 'var(--blue)', textDecoration: 'none', fontWeight: 500 }}>
-          {lc?.label}
-        </Link>
-        <span aria-hidden="true" style={{ color: 'var(--text-3)' }}>·</span>
-        <span style={{ color: 'var(--text-2)' }}>{book.subject}</span>
+    <>
+    <SiteHeader />
+    <main id="main" style={{ maxWidth: 1120, margin: '0 auto', padding: '24px 20px 60px' }}>
+      <nav aria-label="breadcrumb" style={{ fontSize: 13, color: 'var(--text-3)', marginBottom: 20, display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+        <Link href="/" style={{ color: 'inherit', textDecoration: 'none' }}>Αρχική</Link>
+        <span aria-hidden="true">›</span>
+        <Link href={`/${book.level}`} style={{ color: 'inherit', textDecoration: 'none' }}>{lc?.label}</Link>
+        <span aria-hidden="true">›</span>
+        <Link href={`/${book.level}/${subjectSlug(book.subject)}`} style={{ color: 'var(--text-2)', textDecoration: 'none' }}>{book.subject}</Link>
       </nav>
 
-      <div style={{ display: 'flex', gap: 16, alignItems: 'flex-start', marginBottom: 14, flexWrap: 'wrap' }}>
-        <div style={{ flex: '1 1 300px', minWidth: 0 }}>
-          <span style={{ display: 'inline-block', background: lc?.bg, color: lc?.text, fontSize: 11, fontWeight: 600, padding: '3px 9px', borderRadius: 20, marginBottom: 6 }}>{lc?.label}</span>
-          <h1 style={{ fontSize: 20, fontWeight: 700, color: 'var(--text)', lineHeight: 1.25, marginBottom: 4 }}>{book.title}</h1>
-          <p style={{ fontSize: 13, color: 'var(--text-2)' }}>{book.subject} · {book.gradeLabel} · {book.publisher}{book.type ? ` · ${book.type}` : ''}</p>
+      <div className="book-top">
+        <div className="book-top-cover" data-testid="book-cover">
+          {imgOk
+            ? <Image src={previewSrc} alt={`Εξώφυλλο: ${book.title}`} onError={() => setImgOk(false)} fill priority sizes="(max-width: 760px) 116px, 300px" style={{ objectFit: 'cover' }} />
+            : <Icon name="book" size={56} />}
         </div>
-        <div style={{ display: 'flex', gap: 8, flexShrink: 0, flexWrap: 'wrap' }}>
-          <button onClick={() => setAiOpen(true)} aria-label="Άνοιξε τον AI βοηθό"
-            style={{ background: 'var(--blue-light)', color: 'var(--blue)', border: '1px solid var(--border)', padding: '9px 16px', borderRadius: 8, fontWeight: 600, fontSize: 14, cursor: 'pointer' }}>
-            AI Βοηθός
-          </button>
-          <button onClick={shareBook} aria-label="Κοινοποίηση"
-            style={{ background: 'var(--white)', color: 'var(--text-2)', border: '1px solid var(--border)', padding: '9px 14px', borderRadius: 8, fontWeight: 600, fontSize: 14, cursor: 'pointer' }}>
-            🔗 Κοινοποίηση
-          </button>
-          <button onClick={toggleFav} aria-label={fav ? 'Αφαίρεση' : 'Αποθήκευση'} aria-pressed={fav}
-            style={{ background: fav ? 'var(--blue-light)' : 'var(--white)', color: fav ? 'var(--blue)' : 'var(--text-2)', border: `1px solid var(--border)`, padding: '9px 14px', borderRadius: 8, fontWeight: 600, fontSize: 14, cursor: 'pointer' }}>
-            <span aria-hidden="true">{fav ? '❤️' : '🤍'}</span>
-          </button>
-          <a href={book.pdfUrl} target="_blank" rel="noopener noreferrer" download
-            style={{ background: 'var(--white)', color: 'var(--text-2)', border: '1px solid var(--border)', padding: '9px 14px', borderRadius: 8, fontWeight: 600, fontSize: 14, textDecoration: 'none' }}
-            aria-label="Κατέβασμα">
-            ⬇
+        <div className="book-top-info">
+          <span style={{ display: 'inline-block', background: lc?.bg, color: lc?.text, fontSize: 12, fontWeight: 600, padding: '4px 11px', borderRadius: 20 }}>{lc?.label}</span>
+          <h1>{book.title}</h1>
+          <p className="book-facts">
+            {book.type ? <><strong>{book.type}</strong><br /></> : null}
+            {book.publisher}
+          </p>
+        </div>
+        <div className="book-top-actions">
+          <a href={book.pdfUrl} target="_blank" rel="noopener noreferrer" download data-testid="download-book-btn" className="book-download">
+            <Icon name="download" /> Κατέβασε το βιβλίο (PDF)
           </a>
+          <p className="book-source">Από την Ψηφιακή Βιβλιοθήκη «Μελίσπη»</p>
+          <div className="book-tools">
+            <button type="button" onClick={() => setAiOpen(true)} className="book-ask"><Icon name="chat" size={18} /> AI Βοηθός</button>
+            <button type="button" onClick={toggleFav} aria-pressed={fav}>
+              <Icon name="heart" size={18} fill={fav ? 'currentColor' : 'none'} style={{ color: fav ? '#dc2626' : undefined }} /> {fav ? 'Αποθηκεύτηκε' : 'Αποθήκευση'}
+            </button>
+            <button type="button" onClick={shareBook} aria-label="Κοινοποίηση"><Icon name="share" size={18} /></button>
+          </div>
         </div>
       </div>
 
       {/* Reading stats banner */}
       {stats && stats.count > 0 && (
-        <div style={{ background: 'var(--blue-light)', border: '1px solid var(--border)', borderRadius: 10, padding: '10px 14px', marginBottom: 14, display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 8 }}>
+        <div style={{ background: 'var(--blue-light)', border: '1px solid var(--border)', borderRadius: 10, padding: '10px 14px', marginTop: 24, display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 8 }}>
           <div style={{ fontSize: 13, color: 'var(--text-2)' }}>
-            👋 <strong style={{ color: 'var(--blue)' }}>Καλώς ήρθες πίσω!</strong> Έχεις ανοίξει αυτό το βιβλίο {stats.count} φορ{stats.count === 1 ? 'ά' : 'ές'}.
+            <strong style={{ color: 'var(--blue)' }}>Καλώς ήρθες πίσω!</strong> Έχεις ανοίξει αυτό το βιβλίο {stats.count} φορ{stats.count === 1 ? 'ά' : 'ές'}.
             {stats.lastAt && <> Τελευταία φορά: <em>{timeAgoGreek(stats.lastAt)}</em></>}
           </div>
           {streakInfo && streakInfo.streak >= 2 && (
             <div style={{ background: '#fff7ed', color: '#c2410c', padding: '4px 10px', borderRadius: 20, fontSize: 12, fontWeight: 600 }}>
-              🔥 {streakInfo.streak} μέρες στη σειρά!
+              {streakInfo.streak} μέρες στη σειρά!
             </div>
           )}
         </div>
       )}
 
-      {/* Cover preview with a download button */}
-      <BookReader pdfUrl={book.pdfUrl} title={book.title} previewSrc={previewSrc} />
-
       <SupplementaryMaterial items={psma} />
 
       {tags.length > 0 && (
         <div style={{ margin: '18px 0' }} data-testid="book-tags">
-          <div style={{ fontSize: 13, fontWeight: 700, color: 'var(--text-2)', marginBottom: 10 }}>🏷️ Σχετικές ετικέτες</div>
+          <div style={{ fontSize: 13, fontWeight: 700, color: 'var(--text-2)', marginBottom: 10 }}>Σχετικές ετικέτες</div>
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
             {tags.map((t) => (
               <Link key={t.slug} href={`/tag/${t.slug}`} data-testid={`book-tag-${t.slug}`}
@@ -150,10 +153,6 @@ export default function BookViewerClient({ book, psma = [], tags = [], relatedBo
 
       <SimilarBooks currentBook={book} allBooks={relatedBooks} />
 
-      <style jsx>{`
-        @keyframes spin { to { transform: rotate(360deg); } }
-      `}</style>
-
       {aiOpen && (
         <AiChatPanel
           bookTitle={book.title}
@@ -164,5 +163,6 @@ export default function BookViewerClient({ book, psma = [], tags = [], relatedBo
         />
       )}
     </main>
+    </>
   );
 }
