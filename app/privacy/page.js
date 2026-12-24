@@ -45,7 +45,7 @@ export default function PrivacyPage() {
 
       <h2 style={{ fontSize: 20, fontWeight: 600, marginTop: 28, marginBottom: 10 }}>4. Τρίτοι πάροχοι</h2>
       <ul style={{ fontSize: 15, lineHeight: 1.8, color: 'var(--text-2)', paddingLeft: 22 }}>
-        <li><strong>Vercel</strong> — Hosting</li>
+        <li><strong>Cloudflare</strong> — Hosting</li>
         <li><strong>Supabase</strong> — Βάση δεδομένων για αξιολογήσεις</li>
         <li><strong>Groq</strong> — AI inference (όταν χρησιμοποιείς τον AI βοηθό)</li>
         <li><strong>ebooksdl.cti.gr</strong> — Πηγή PDF αρχείων (ΙΤΥΕ Διόφαντος)</li>

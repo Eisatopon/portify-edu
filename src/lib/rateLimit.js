@@ -35,6 +35,8 @@ export function checkRateLimit(ip) {
 }
 
 export function getClientIp(req) {
+  const cf = req.headers.get('cf-connecting-ip'); // set by Cloudflare, not spoofable
+  if (cf) return cf;
   const fwd = req.headers.get('x-forwarded-for');
   if (fwd) return fwd.split(',')[0].trim();
   return req.headers.get('x-real-ip') || 'unknown';
