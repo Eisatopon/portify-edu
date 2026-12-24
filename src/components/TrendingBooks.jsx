@@ -51,7 +51,7 @@ export default function TrendingBooks({ allBooks }) {
               <div style={{ background: 'var(--white)', border: '1px solid var(--border)', borderRadius: 12, padding: 10, transition: 'transform 0.15s, box-shadow 0.15s' }}
                 onMouseEnter={e => { e.currentTarget.style.transform = 'translateY(-3px)'; e.currentTarget.style.boxShadow = 'var(--t-shadow-lg)'; }}
                 onMouseLeave={e => { e.currentTarget.style.transform = 'none'; e.currentTarget.style.boxShadow = 'none'; }}>
-                <div style={{ position: 'absolute', top: 14, left: 14, background: i < 3 ? '#f59e0b' : 'rgba(15, 23, 42, 0.7)', color: '#fff', fontSize: 11, fontWeight: 700, padding: '2px 8px', borderRadius: 20, zIndex: 1 }}>#{i + 1}</div>
+                <div style={{ position: 'absolute', top: 14, left: 14, background: i < 3 ? '#b45309' : 'rgba(15, 23, 42, 0.7)', color: '#fff', fontSize: 11, fontWeight: 700, padding: '2px 8px', borderRadius: 20, zIndex: 1 }}>#{i + 1}</div>
                 {coverSrc(book)
                   ? (
                     <div style={{ position: 'relative', width: '100%', aspectRatio: '5/7', borderRadius: 6, overflow: 'hidden' }}>
@@ -64,7 +64,7 @@ export default function TrendingBooks({ allBooks }) {
                 </div>
                 <div style={{ fontSize: 10, color: lc?.text, marginTop: 4, display: 'flex', justifyContent: 'space-between' }}>
                   <span>{lc?.label} · {book.gradeLabel}</span>
-                  <span style={{ color: '#f59e0b', fontWeight: 600 }}>★ {book.ratingCount}</span>
+                  <span style={{ color: 'var(--amber)', fontWeight: 600 }}>★ {book.ratingCount}</span>
                 </div>
               </div>
             </Link>

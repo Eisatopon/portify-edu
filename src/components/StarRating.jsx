@@ -91,7 +91,7 @@ export default function StarRating({ bookId }) {
         ))}
         <span style={{ fontSize: 11, marginLeft: 6 }}>
           {voted
-            ? <span style={{ color: '#16a34a', fontWeight: 600 }}>✓ {avgRating.toFixed(1)} ({totalRatings})</span>
+            ? <span style={{ color: 'var(--green)', fontWeight: 600 }}>✓ {avgRating.toFixed(1)} ({totalRatings})</span>
             : totalRatings > 0 ? <span style={{ color: 'var(--text-3)' }}>{avgRating.toFixed(1)} ({totalRatings})</span> : null
           }
         </span>
@@ -104,7 +104,7 @@ export default function StarRating({ bookId }) {
       )}
       {isChanging && (
         <div style={{ marginTop: 4 }}>
-          <button onClick={handleCancel} style={{ fontSize: 10, color: '#94a3b8', background: 'none', border: 'none', cursor: 'pointer', textDecoration: 'underline', fontFamily: 'inherit' }}>Ακύρωση</button>
+          <button onClick={handleCancel} style={{ fontSize: 10, color: 'var(--text-3)', background: 'none', border: 'none', cursor: 'pointer', textDecoration: 'underline', fontFamily: 'inherit' }}>Ακύρωση</button>
         </div>
       )}
     </div>

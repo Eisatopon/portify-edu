@@ -51,7 +51,7 @@ export default function Page() {
   return (
     <>
       <GuideTopBar />
-      <article style={{ maxWidth: 820, margin: '0 auto', padding: '32px 20px 80px' }}>
+      <article id="main" style={{ maxWidth: 820, margin: '0 auto', padding: '32px 20px 80px' }}>
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(articleJsonLd) }} />
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd) }} />
 

@@ -1,7 +1,7 @@
 // app/[level]/[subject]/page.js — per-subject SEO landing pages, e.g. /lykeio/mathimatika
 import Link from 'next/link';
 import Image from 'next/image';
-import { coverSrc } from '@/src/lib/cover';
+import { coverSrc, smallCoverSrc } from '@/src/lib/cover';
 import { notFound } from 'next/navigation';
 import allBooks from '@/src/data/books.json';
 import { GRADE_LABELS } from '@/src/lib/constants';
@@ -12,8 +12,8 @@ import { bookKey } from '@/src/lib/bookKey';
 const SITE_URL = 'https://www.portify.gr';
 
 const LEVELS = {
-  dimotiko: { label: 'Δημοτικό', genitive: 'Δημοτικού', grades: [1, 2, 3, 4, 5, 6], accent: '#16a34a' },
-  gymnasio: { label: 'Γυμνάσιο', genitive: 'Γυμνασίου', grades: [7, 8, 9], accent: '#d97706' },
+  dimotiko: { label: 'Δημοτικό', genitive: 'Δημοτικού', grades: [1, 2, 3, 4, 5, 6], accent: 'var(--green)' },
+  gymnasio: { label: 'Γυμνάσιο', genitive: 'Γυμνασίου', grades: [7, 8, 9], accent: 'var(--amber)' },
   lykeio: { label: 'Λύκειο', genitive: 'Λυκείου', grades: [10, 11, 12], accent: '#7c3aed' },
 };
 
@@ -147,7 +147,7 @@ export default async function SubjectPage({ params }) {
                 <li key={bookKey(b)}>
                   <Link href={`/book/${bookSlug(b)}`} data-testid={`subject-book-link-${bookSlug(b)}`} style={{ display: 'flex', gap: 12, alignItems: 'center', padding: 12, borderRadius: 12, border: '1px solid var(--border, #e5e7eb)', textDecoration: 'none', background: 'var(--card, #fff)' }}>
                     {coverSrc(b) ? (
-                      <Image src={coverSrc(b)} alt={b.title} width={44} height={60} style={{ width: 44, height: 60, objectFit: 'cover', borderRadius: 6, flexShrink: 0 }} />
+                      <Image src={smallCoverSrc(b)} alt={b.title} width={44} height={60} style={{ width: 44, height: 60, objectFit: 'cover', borderRadius: 6, flexShrink: 0 }} />
                     ) : null}
                     <span style={{ minWidth: 0 }}>
                       <span style={{ display: 'block', fontSize: 14, fontWeight: 600, color: 'var(--text-1)', lineHeight: 1.3 }}>{b.title}</span>

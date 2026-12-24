@@ -94,7 +94,7 @@ export default function RootLayout({ children }) {
         <HotKeys />
         <ServiceWorkerRegister />
         <IntroSplash />
-        <a href="#main" style={{ position: 'absolute', left: -9999 }} className="skip-link">Μετάβαση στο περιεχόμενο</a>
+        <a href="#main" className="skip-link">Μετάβαση στο περιεχόμενο</a>
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(JSON_LD_SITE) }} />
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(JSON_LD_ORG) }} />
         {children}

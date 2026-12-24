@@ -3,7 +3,7 @@ import { useState, useEffect, useRef, useMemo, Suspense } from 'react';
 import { useSearchParams } from 'next/navigation';
 import Image from 'next/image';
 import Link from 'next/link';
-import { coverSrc } from '@/src/lib/cover';
+import { coverSrc, smallCoverSrc } from '@/src/lib/cover';
 import BookCard from '@/src/components/BookCard';
 import PsmaSearchResults from '@/src/components/PsmaSearchResults';
 import Filters from '@/src/components/Filters';
@@ -20,9 +20,9 @@ import { bookKey } from '@/src/lib/bookKey';
 import ShareListButton from '@/src/components/ShareListButton';
 
 const LEVELS = [
-  { key: 'dimotiko', label: 'Δημοτικό', icon: '🏫', grades: 'Α΄ – ΣΤ΄', color: '#166534', btnColor: '#16a34a', desc: 'Γλώσσα, Μαθηματικά, Ιστορία και άλλα για τις 6 τάξεις' },
-  { key: 'gymnasio', label: 'Γυμνάσιο', icon: '🏛', grades: 'Α΄ – Γ΄',  color: '#92400e', btnColor: '#d97706', desc: 'Φυσική, Χημεία, Αρχαία και άλλα για τις 3 τάξεις' },
-  { key: 'lykeio',   label: 'Λύκειο',   icon: '🎓', grades: 'Α΄',  color: '#5b21b6', btnColor: '#7c3aed', desc: 'Άλγεβρα, Βιολογία, Χημεία και άλλα για την Α΄ Λυκείου' },
+  { key: 'dimotiko', label: 'Δημοτικό', icon: '🏫', grades: 'Α΄ – ΣΤ΄', color: 'var(--green-deep)', btnColor: 'var(--green)', desc: 'Γλώσσα, Μαθηματικά, Ιστορία και άλλα για τις 6 τάξεις' },
+  { key: 'gymnasio', label: 'Γυμνάσιο', icon: '🏛', grades: 'Α΄ – Γ΄',  color: 'var(--amber-deep)', btnColor: 'var(--amber)', desc: 'Φυσική, Χημεία, Αρχαία και άλλα για τις 3 τάξεις' },
+  { key: 'lykeio',   label: 'Λύκειο',   icon: '🎓', grades: 'Α΄',  color: 'var(--violet-deep)', btnColor: 'var(--violet)', desc: 'Άλγεβρα, Βιολογία, Χημεία και άλλα για την Α΄ Λυκείου' },
 ];
 
 function useCounter(target, duration = 1500) {
@@ -250,6 +250,7 @@ function HomePageInner() {
         </div>
       </header>
 
+      <main id="main">
       <section className="hero">
         <div className="hero-inner">
           <div className="hero-pill">ΔΗΜΟΤΙΚΟ · ΓΥΜΝΑΣΙΟ · ΛΥΚΕΙΟ</div>
@@ -277,13 +278,13 @@ function HomePageInner() {
                       onMouseLeave={e => e.currentTarget.style.background = 'none'}
                     >
                       {coverSrc(book) ? (
-                        <Image src={coverSrc(book)} alt="" width={36} height={48} style={{ width: 36, height: 48, objectFit: 'cover', borderRadius: 4, flexShrink: 0 }} />
+                        <Image src={smallCoverSrc(book)} alt="" width={36} height={48} style={{ width: 36, height: 48, objectFit: 'cover', borderRadius: 4, flexShrink: 0 }} />
                       ) : (
                         <div style={{ width: 36, height: 48, background: '#f1f5f9', borderRadius: 4, flexShrink: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 18 }}>📖</div>
                       )}
                       <div style={{ flex: 1, minWidth: 0 }}>
                         <div style={{ fontSize: 13, fontWeight: 600, color: '#0f172a', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{book.title}</div>
-                        <div style={{ fontSize: 11, color: '#94a3b8', marginTop: 2 }}>{book.gradeLabel}</div>
+                        <div style={{ fontSize: 11, color: '#5d6b81', marginTop: 2 }}>{book.gradeLabel}</div>
                       </div>
                       <span style={{ fontSize: 10, fontWeight: 600, padding: '2px 8px', borderRadius: 20, background: lc.bg, color: lc.text, flexShrink: 0 }}>{lc.label}</span>
                     </button>
@@ -326,7 +327,7 @@ function HomePageInner() {
             {LEVELS.map(l => (
               <button key={l.key} onClick={() => handleLevelClick(l.key)}
                 style={{ background: 'var(--white)', border: '0.5px solid var(--border)', borderTop: `3px solid ${l.btnColor}`, borderRadius: 16, padding: '28px 24px', cursor: 'pointer', textAlign: 'left', fontFamily: 'inherit', transition: 'transform 0.2s, box-shadow 0.2s' }}
-                onMouseEnter={e => { e.currentTarget.style.transform = 'translateY(-4px)'; e.currentTarget.style.boxShadow = `0 12px 32px ${l.btnColor}33`; }}
+                onMouseEnter={e => { e.currentTarget.style.transform = 'translateY(-4px)'; e.currentTarget.style.boxShadow = `0 12px 32px color-mix(in srgb, ${l.btnColor} 20%, transparent)`; }}
                 onMouseLeave={e => { e.currentTarget.style.transform = 'none'; e.currentTarget.style.boxShadow = 'none'; }}
               >
                 <div style={{ fontSize: 36, marginBottom: 12 }}>{l.icon}</div>
@@ -485,6 +486,8 @@ function HomePageInner() {
 
       <MobileNav />
       <InstallPWA />
+
+      </main>
 
       <footer className="footer">
         <div style={{ maxWidth: 1100, margin: '0 auto', padding: '0 20px' }}>

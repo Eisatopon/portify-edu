@@ -2,9 +2,11 @@
 // Cloudflare needs next to the static pages:
 //   _redirects  old /tag/ addresses → the topic that replaced them
 //   _headers    security headers, content type of the per-book share images
+//   covers/s/   120px covers for the book rows
 //   psma/*.json the ΨΜΑ list of each book, read by the AI assistant
 const fs = require('fs');
 const path = require('path');
+const sharp = require('sharp');
 
 const root = path.join(__dirname, '..');
 const out = path.join(root, 'out');
@@ -34,4 +36,38 @@ for (const [id, items] of Object.entries(read('psma.json'))) {
   fs.writeFileSync(path.join(dir, `${id}.json`), JSON.stringify(items));
   shards++;
 }
-console.log(`out/: ${redirects.length} redirects, ${shards} ΨΜΑ files`);
+// Next names its preload files like «__next.$d$slug.txt», and Cloudflare answers
+// addresses with a «$» with an endless redirect. Use «_» in the names, both on
+// disk and in the script that asks for them.
+const walk = d => fs.readdirSync(d, { withFileTypes: true }).flatMap(e => (e.isDirectory() ? walk(path.join(d, e.name)) : [path.join(d, e.name)]));
+const chunks = walk(path.join(out, '_next', 'static')).filter(f => f.endsWith('.js'));
+const maker = /return`__next\$\{(\w+)\.replace\(\/\\\/\/g,"\."\)\}\.txt`/;
+const hit = chunks.filter(f => maker.test(fs.readFileSync(f, 'utf8')));
+let renamed = 0;
+if (hit.length) {
+  for (const f of hit) {
+    fs.writeFileSync(f, fs.readFileSync(f, 'utf8').replace(maker, 'return`__next${$1.replace(/\\//g,".").replace(/\\$/g,"_")}.txt`'));
+  }
+  for (const f of walk(out)) {
+    const base = path.basename(f);
+    if (base.startsWith('__next.') && base.includes('$')) {
+      fs.renameSync(f, path.join(path.dirname(f), base.replace(/\$/g, '_')));
+      renamed++;
+    }
+  }
+} else {
+  console.warn('prepareStatic: Next no longer builds preload names this way; pages still open, only without preloading.');
+}
+
+async function smallCovers() {
+  const from = path.join(root, 'public', 'covers');
+  const to = path.join(out, 'covers', 's');
+  fs.mkdirSync(to, { recursive: true });
+  const files = fs.readdirSync(from).filter(f => f.endsWith('.jpg'));
+  await Promise.all(files.map(f => sharp(path.join(from, f)).resize({ width: 120 }).jpeg({ quality: 72, mozjpeg: true }).toFile(path.join(to, f))));
+  return files.length;
+}
+
+smallCovers().then(covers => {
+  console.log(`out/: ${redirects.length} redirects, ${shards} ΨΜΑ files, ${covers} small covers, ${renamed} preload files renamed`);
+}).catch(e => { console.error(e); process.exit(1); });

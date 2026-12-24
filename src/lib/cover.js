@@ -14,6 +14,13 @@ export function coverSrc(book) {
   return id && HAVE.has(id) ? `/covers/${id}.jpg` : null;
 }
 
+/** Path of the 120px-wide cover used in rows and search results, or null.
+ *  The files are made at build time by scripts/prepareStatic.cjs. */
+export function smallCoverSrc(book) {
+  const src = coverSrc(book);
+  return src && process.env.NODE_ENV === 'production' ? src.replace('/covers/', '/covers/s/') : src;
+}
+
 /** Path of the larger page-1 preview (567px wide), or null. */
 export function previewSrc(book) {
   const id = getBitstreamId(book?.pdfUrl);
